@@ -1,0 +1,29 @@
+//Coordina i moduli del server, pagina chiamata da node
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+
+const authRoutes = require('./routes/auth');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware globali
+app.use(cors());
+app.use(express.json());
+
+// Serve i file statici del frontend dalla cartella ../client
+app.use(express.static(path.join(__dirname, '../client')));
+
+// Rotte API
+app.use('/api/auth', authRoutes);
+
+// Rotta di verifica stato server
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'OK', messaggio: 'Server Gestione Verde attivo' });
+});
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server avviato su http://localhost:${PORT}`);
+});
