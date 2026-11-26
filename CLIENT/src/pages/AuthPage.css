@@ -1,0 +1,151 @@
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: #edf6e9;
+}
+
+
+.landing-container{
+    display: flex;
+    flex-direction: column;
+    background-color: #f8fcf6;
+    border-radius: 40px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50%;
+    height: 80%;
+}
+
+#circle1{
+    background: rgba(46, 105, 55, 0.15);
+    position: fixed; /* Oppure absolute, se il genitore ha position: relative e overflow: hidden */
+    top: 0;
+    right: 0;
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+
+    /* Sposta il cerchio verso destra del 50% della sua larghezza e verso l'alto del 50% della sua altezza:
+        in questo modo il CENTRO del cerchio cade esattamente sull'angolo (top: 0, right: 0) */
+    transform: translate(50%, -50%);
+}
+#circle2{
+   position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    background-color: rgba(82, 183, 136, 0.15);
+    transform: translate(-50%, 50%);
+
+}
+
+#landing-title {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    color: #000000;
+    margin-top: 40px;
+}
+
+#verde {
+    color: #498805;
+}
+
+#leaf-icon {
+    font-size: 48px;
+    margin-top: 20px;
+}
+.p{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    color: #000000;
+    margin-top: 20px;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 40px auto 0;
+    
+}
+.btn-action {
+    width: 30%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: transparent;
+    border: none;
+    border-bottom: 2px solid #acacac;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    color: #4e4e4e;
+    cursor: pointer;
+    padding-bottom: 1%;
+}
+.btn-action-active {
+    width: 30%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: transparent;
+    border: none;
+    border-bottom: 2px solid #498805;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    color: #498805;
+    cursor: pointer;
+    padding-bottom: 1%;
+}
+.form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+}
+
+.input-field {
+    margin-top: 2%;
+    width: 50%;
+    padding: 1%;
+    border: 1px solid #ccccccd1;
+    border-radius: 4px;
+    box-sizing: border-box;
+    background-color: transparent;
+    color: #000000;
+}
+.btn-submit {
+    width: 50%;
+    padding: 1%;
+    margin-top: 2%;
+    border: none;
+    border-radius: 4px;
+    background-color: #498805;
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+}
+#ruolo{
+    flex-direction: column;
+}
+.msgErrore {
+    color: rgb(0, 0, 0);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    margin-top: 10px;
+}

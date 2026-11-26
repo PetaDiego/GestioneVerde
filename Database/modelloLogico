@@ -1,6 +1,14 @@
-Utente(id_utente, nome_utente, password, ruolo)
-Cliente(id_cliente, nome_cliente, via, civico, città, cap, id_utente)
-Zona(id_zona, nome_zona, descrizione, id_utente, id cliente)
-Attrezzo(id_attrezzo, nome_attrezzo, stato, id_utente)
-Task(id_task, titolo, descrizione, categoria, data_programmata, periodicità, stato, id_zona)
+Utente(id_utente, nome_utente, mail, password, ruolo)
+Cliente(id_cliente, nome_cliente, cognome_cliente, telefono, mail, via, civico, città, cap, id_utente)
+Zona(id_zona, nome_zona, superfice_mq, esposizione_solare, tipo_vegetazione, descrizione, id_utente, id cliente)
+Attrezzo(id_attrezzo, nome_attrezzo, stato, note, id_utente)
+Task(id_task, titolo, descrizione, categoria, data_programmata, periodicità, stato, giorni_maturrazione, data_raccolta, id_zona)
 Necessita(id_task, id_attrezzo)
+
+utente aggiungere mail.
+Nella zona aggiungere: superficie, esposizione solare, tipo di manto e note.
+Cliente aggiungere telefono, cognome, mail.
+task aggiungi giorni_maturazione e data_raccolta
+
+
+------******* METTERE APOSTO I CAMPI DEL MODELLO CONCETTUALE E MODELLO LOGICO *********-------

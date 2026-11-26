@@ -1,0 +1,32 @@
+COME USARE REACT: 
+
+-COMPONENTS:
+cartella che contiene i componenti, ovvero funzioni che restituiscono codice
+js riusabili per la coreazione degli elementi della pagina 
+
+-STATE:
+non uso mai getElementById()... ma uso variabili State: const [isLogin, setIsLogin] = useState(true)
+quando queste variabili cambiano react riaggiorna subito la pagina in base ai loro valori
+
+-PROPS:
+componenti Padre passano dati o funzioni di callback ai componenti figli tramite Props
+
+
+index.html --> unico vero file caricato sul browser che contiene un div che react riempe
+
+main.jsx --> mette dentro al div con id=root che si trova in index.html il conento di /App 
+
+App.jsx --> livello UI, decide cosa visulaizzare salva il token di accesso 
+
+App.css --> controlla colori layout ecc... 
+
+vite.config.js --> configurazione di Vite creata all'installazione
+
+package.json --> creato all'installazione di Vite tiene traccia di script e dipendenze di react
+
+
+
+SE VOLGLIO CREARE PAGINE:
+- vado in src/pages
+- creo un file.jsx
+- 

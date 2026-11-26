@@ -1,0 +1,61 @@
+-- COME AVVIARE L'APPLICAZIONE --
+
+Installare Node.js con Vite nella cartella del progetto.
+
+Avviare il server: da terminale sposto nella cartella del server eseguo: node server.js
+
+Avvio Client: sposto in /CLIENT poi eseguo: npm run dev
+
+Poi dal browser mi collego al link che viene fornito.
+
+--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*
+
+-- COME FUNZIONA L'APPLICAZIONE E I VARI FILE --
+
+1. index.html caricato dal browser contiene il div con id=root
+
+2. main.jsx prende il div con id=root e ci monta il pezzo principale App.jsx
+
+3. App.jsx se c'è un token mostra la dashboard, se non c'è mostra AuthPage.jsx
+
+4. Server.jsx riceve la richiesta HTTP e smista a SERVER/routes/auth.js
+
+5. SERVER/routes/auth.js esegue la logica se di login o registrazione, usa SERVER/config/db.js per leggere/scrivere su MySQL
+
+6. Ritorno a AuthPage.jsx → App.jsx → Dashboard.jsx: AuthPage riceve la risposta, salva il token in 
+localStorage e chiama onLoginSuccess(...). App.jsx aggiorna lo stato utente e sostituisce 
+<AuthPage/> con <Dashboard/>.
+
+
+
+--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*
+
+
+
+
+Nel Frontend (CLIENT/)
+index.html: La pagina HTML base che ospita l'intera applicazione React dentro <div id="root"></div>.
+src/main.jsx: Collega React al div#root di index.html e avvia App.jsx.
+src/App.jsx: Decide quale pagina visualizzare (AuthPage se non sei autenticato, Dashboard se sei autenticato) e gestisce il logout.
+src/App.css: Definisce colori, layout, spaziature e stile visivo dell'interfaccia.
+src/pages/AuthPage.jsx: È la pagina iniziale di accesso/registrazione (interfaccia + logica del form e chiamata fetch alle API di autenticazione).
+src/pages/Dashboard.jsx: È la pagina riservata mostrata dopo l'accesso, dove mostrerai i dati e le funzionalità principali del gestionale.
+
+Nel Backend (SERVER/)
+server.js: Avvia il server Express, abilita JSON e CORS, collega le rotte API (come /api/auth) ed espone eventuali file statici. Non sceglie la pagina React iniziale.
+config/db.js: Crea il connection pool verso il database MySQL (gestione_verde) così le rotte possono eseguire query.
+middleware/auth.js: È il controllore per le rotte protette future: verifica il token JWT nell'header Authorization prima di far accedere ai dati riservati.
+routes/auth.js: Non è una pagina visiva, ma il file delle API di autenticazione (/register e /login) che dialogano con il database e restituiscono dati JSON.
+
+.env: Contiene le variabili segrete/locali (porta, credenziali MySQL, JWT_SECRET).
+
+
+
+
+
+--***--***
+
+Se c'è tempo si puo fare anche tutorial al primo avvio!!!
+
+
+
