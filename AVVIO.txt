@@ -2,9 +2,11 @@
 
 Installare Node.js con Vite nella cartella del progetto.
 
-Avviare il server: da terminale sposto nella cartella del server eseguo: node server.js
-
+devo avere anche il file: .env
 Avvio Client: sposto in /CLIENT poi eseguo: npm run dev
+
+se non ho gia installato fai npm install nela cartella server per installare i node_modules
+Avviare il server: da terminale sposto nella cartella del server eseguo: node server.js
 
 Poi dal browser mi collego al link che viene fornito.
 
