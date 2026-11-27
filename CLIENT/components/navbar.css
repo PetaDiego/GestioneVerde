@@ -1,0 +1,57 @@
+.bg-body-tertiary{
+    background-color: #f8fcf6;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.navbar-name{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #000000;
+    position: absolute;
+    left: 1%;
+    top: 1%;
+    top: 2%;
+    text-decoration: none;
+}
+#verde{
+    color: #4CAF50;
+}
+.navbar-user{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    color: #000000;
+    margin-right: 10px;
+    margin-left: 10px;
+}
+.logout-button{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    color: #000000;
+    background-color: transparent; ;
+    border: 1px solid gray;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+    margin-right: 2%;
+}
+.role-button{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    color: #fffcfc;
+    background-color: #4CAF50; ;
+    border: none;
+    border-radius: 5px;
+}
+.dati-sinistra{
+    display: flex;
+    flex-direction: row;       /* Li mette in riga (è già il valore predefinito di flex) */
+    align-items: right;       /* Li allinea verticalmente al centro tra loro */
+    justify-content: flex-end; /* Li tiene tutti a sinistra */
+    padding-top: 1%;
+    padding-bottom: 1%;
+    gap: 1%;
+}
