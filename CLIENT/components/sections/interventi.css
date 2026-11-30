@@ -1,7 +1,41 @@
 .titolo{
     font-family: 'Poppins', sans-serif;
     font-weight: bold;
-    font-size: 25px;
+    font-size: 22px;
     color: #000000;
     padding-top: 1%;
+}
+#interventi{
+    width: 80%;
+    margin: auto;
+    text-align: left;
+    color: #000000;
+}
+
+
+#Contenitore-titolo-button{
+    display: flex;
+    justify-content: space-between; /* Spinge il blocco testi a sinistra e il bottone a destra */
+    align-items: center;           /* Centra il bottone verticalmente rispetto a titolo + paragrafo */
+    gap: 1%;
+    margin-top: 1%;
+}
+
+.sottotitolo{
+    color: gray;
+}
+
+.taskButton{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 18px;
+    color: #fffcfc;
+    background-color: #137117; ;
+    border: none;
+    border-radius: 5px;
+    width: 20%;
+    padding-top: 0.5%;
+    padding-bottom: 0.5%;
+    cursor: pointer;
+    text-align: center;
 }

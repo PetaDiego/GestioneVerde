@@ -12,7 +12,7 @@ function navbar({ utente, onLogout }) {
         
         <div className="dati-sinistra">
 
-          <button className="role-button"><b>{utente.ruolo}</b></button>
+          <button className="role-button"><b>👨🏻‍🌾 {utente.ruolo}</b></button>
           <p className="navbar-user"><b>👤 {utente.nome_utente}</b></p>
           <button className="logout-button" onClick={onLogout}><b>🚪 Logout</b></button>
 
