@@ -6,9 +6,9 @@ import './insertIntervento.css'
 export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
 
     const [titolo, setTitolo] = useState('');
-    const [zonaId, setZonaId] = useState('');
+    const [id_zona, setZonaId] = useState('');
     const [categoria, setCategoria] = useState('Taglio');
-    const [dataProgrammata, setDataProgrammata] = useState('');
+    const [data_programmata, setDataProgrammata] = useState('');
     const [attrezzoId, setAttrezzoId] = useState('');
     const [periodicita, setPeriodicita] = useState(0);
     const [descrizione, setDescrizione] = useState('');
@@ -18,20 +18,44 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // Qui invierai i dati al backend (es. fetch POST /api/interventi con Bearer token)
-        if (onSuccess) {
-            onSuccess({
+        const token = localStorage.getItem('token');
+
+        try {
+            const response = await fetch('http://localhost:3000/api/interventi', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
                 titolo,
-                zonaId,
+                descrizione,
                 categoria,
-                dataProgrammata,
-                attrezzoId,
+                data_programmata,
                 periodicita: Number(periodicita),
-                descrizione
+                stato: 'Da fare',
+                giorni_maturazione: null,
+                data_raccolta_prevista: null,
+                id_zona: 1 //Mettere a posto per inserire la zona giusta
+            })
             });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+            console.error(data.errore || 'Errore durante il salvataggio');
+            return;
+            }
+
+            if (onSuccess) {
+            onSuccess(data);
+            }
+
+            onClose();
+        } catch (err) {
+            console.error('Errore di rete:', err);
         }
 
-        onClose();
     };
 
 
@@ -59,8 +83,8 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                     </label>
 
                     <label className="campo">
-                        Zona Verde Associata *
-                        <select className="input" value={zonaId} onChange={(e) => setZonaId(e.target.value)} required>
+                        Zona Verde Associata 
+                        <select className="input" value={id_zona} onChange={(e) => setZonaId(e.target.value)}>
                             <option value="">-- Seleziona una delle tue zone --</option>
                         </select>
                     </label>
@@ -73,6 +97,7 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                             <option value="Irrigazione">💧 Irrigazione</option>
                             <option value="Potatura">🌿 Potatura</option>
                             <option value="Semina">🌾 Semina</option>
+                            
                         </select>
                         </label>
 
@@ -80,9 +105,8 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                         Data Programmata *
                         <input className="input"
                             type="date"
-                            value={dataProgrammata}
+                            value={data_programmata}
                             onChange={(e) => setDataProgrammata(e.target.value)}
-                            required
                         />
                         </label>
                     </div>

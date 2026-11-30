@@ -5,9 +5,13 @@ const cors = require('cors');
 const path = require('path');
 
 const authRoutes = require('./routes/auth');
+const interventiRoutes = require('./routes/interventi');
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+
 
 // Middleware globali
 app.use(cors());
@@ -18,6 +22,7 @@ app.use(express.static(path.join(__dirname, '../CLIENT')));
 
 // Rotte API
 app.use('/api/auth', authRoutes);
+app.use('/api/interventi', interventiRoutes);
 
 // Rotta di verifica stato server
 app.get('/api/health', (req, res) => {
@@ -27,3 +32,4 @@ app.get('/api/health', (req, res) => {
 app.listen(PORT, () => {
   console.log(`🚀 Server avviato su http://localhost:${PORT}`);
 });
+
