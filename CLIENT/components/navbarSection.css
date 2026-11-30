@@ -1,11 +1,20 @@
 .navbarSection{
     background-color: #f8fcf6;
+    padding-top: 0.5%;
+    padding-bottom: 0.5%;
 }
 .sezione{
     font-family: 'Poppins', sans-serif;
     font-weight: bold;
-    font-size: 16px;
+    font-size: 20px;
     color: #000000;
-    margin-right: 2%;
+    margin-right: 3%;
     text-decoration: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+.sezione.sezione--active{
+    color: #137117;
+    border-bottom: 2px solid #137117;
 }

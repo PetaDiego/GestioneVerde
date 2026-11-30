@@ -3,15 +3,30 @@ import { useState } from 'react';
 import './Dashboard.css';
 import Navbar from '../../components/navbar';
 import NavbarSection from '../../components/navbarSection';
+import SezioneInterventi from '../../components/sections/interventi';
+import SezioneCalendario from '../../components/sections/calendario';
+import SezioneOrto from '../../components/sections/orto';
+import SezioneZone from '../../components/sections/zone';
+import SezioneMagazzino from '../../components/sections/magazzino';
 
 export default function Dashboard({ utente, onLogout }) {
+  const [sezioneAttiva, setSezioneAttiva] = useState('interventi');
+
   return (
     <div id="dashboard">
       <Navbar utente={utente} onLogout={onLogout} />
-      <NavbarSection />
+      <NavbarSection sezioneAttiva={sezioneAttiva}
+        onSelezionaSezione={setSezioneAttiva}
+      />
 
-      <h1 style={{ color: 'blue' }}>Dashboard</h1>
-      <p>Benvenuto, {utente.nome_utente}!</p>
+      <main className="dashboard-content">
+        {sezioneAttiva === 'interventi' && <SezioneInterventi utente={utente} />}
+        {sezioneAttiva === 'calendario' && <SezioneCalendario utente={utente} />} 
+        {sezioneAttiva === 'orto' && <SezioneOrto utente={utente} />} 
+        {sezioneAttiva === 'magazzino' && <SezioneMagazzino utente={utente} />} 
+        {sezioneAttiva === 'zone' && <SezioneZone utente={utente} />} 
+      </main>
+
     </div>
   );
 }
