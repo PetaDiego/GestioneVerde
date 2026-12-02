@@ -2,11 +2,11 @@ COME USARE REACT:
 
 -COMPONENTS:
 cartella che contiene i componenti, ovvero funzioni che restituiscono codice
-js riusabili per la coreazione degli elementi della pagina 
+js riusabili per la creazione degli elementi della pagina 
 
 -STATE:
 non uso mai getElementById()... ma uso variabili State: const [isLogin, setIsLogin] = useState(true)
-quando queste variabili cambiano react riaggiorna subito la pagina in base ai loro valori
+quando queste variabili cambiano, react riaggiorna subito la pagina in base ai loro valori
 
 -PROPS:
 componenti Padre passano dati o funzioni di callback ai componenti figli tramite Props
@@ -16,7 +16,7 @@ index.html --> unico vero file caricato sul browser che contiene un div che reac
 
 main.jsx --> mette dentro al div con id=root che si trova in index.html il conento di /App 
 
-App.jsx --> livello UI, decide cosa visulaizzare salva il token di accesso 
+App.jsx --> livello UI, decide cosa visualizzare salva il token di accesso 
 
 App.css --> controlla colori layout ecc... 
 
