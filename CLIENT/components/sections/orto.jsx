@@ -1,12 +1,30 @@
-import { useState } from 'react'; 
-// crea memoria del componente, per salvare i dati dell'utente e lo stato della pagina (login/registrazione)
+import { useState } from 'react';
+import './orto.css';
+import InsertOrto from './insertModule/insertNuovoOrto.jsx';
 
-export default function Dashboard({ utente, onLogout }) {
+export default function Zone({ utente, onLogout }) {
+  const [modalAperta, setModalAperta] = useState(false);
 
   return (
     <div id="interventi">
-     <h2 className='titolo'>🚦 orto</h2>
+      <div className="contenitore">
+        <div className="testo">
+          <h2 className="titolo">🌽 Gestione Orto</h2>
+          <p className="sottotitolo">Gestisci l'orto e le semine</p>
+        </div>
 
+        <button type="button" className="bottone-nuovo-orto" onClick={() => setModalAperta(true)}>
+          + Nuova Coltura
+        </button>
+      </div>
+
+      <InsertOrto
+        isOpen={modalAperta}
+        onClose={() => setModalAperta(false)}
+        onSuccess={() => {
+          // qui potrai ricaricare la lista orti
+        }}
+      />
     </div>
   );
 }

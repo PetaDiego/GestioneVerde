@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './zone.css';
-import InsertAttrezzo from './insertModule/insertNuovaZona.jsx';
+import InsertZona from './insertModule/insertNuovaZona.jsx';
 
 export default function Zone({ utente, onLogout }) {
   const [modalAperta, setModalAperta] = useState(false);
@@ -18,7 +18,7 @@ export default function Zone({ utente, onLogout }) {
         </button>
       </div>
 
-      <InsertAttrezzo
+      <InsertZona
         isOpen={modalAperta}
         onClose={() => setModalAperta(false)}
         onSuccess={() => {
