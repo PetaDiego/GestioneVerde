@@ -5,10 +5,10 @@ import './insertIntervento.css'
 
 export default function InsertAttrezzo({ isOpen, onClose, onSuccess }) {
 
-    const [titolo, setTitolo] = useState('');
+    const [nome_attrezzo, setNomeAttrezzo] = useState('');
     const [categoria, setCategoria] = useState('Taglio');
     const [stato, setStato] = useState('Disponibile');
-    const [descrizione, setDescrizione] = useState('');
+    const [note, setNote] = useState('');
 
     if (!isOpen) return null;
 
@@ -18,17 +18,17 @@ export default function InsertAttrezzo({ isOpen, onClose, onSuccess }) {
         const token = localStorage.getItem('token');
 
         try {
-            const response = await fetch('http://localhost:3000/api/atrezzi', {
+            const response = await fetch('http://localhost:3000/api/magazzino', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({
-                titolo,
+                nome_attrezzo,
                 categoria,
                 stato,
-                descrizione,
+                note,
             })
             });
 
@@ -48,6 +48,26 @@ export default function InsertAttrezzo({ isOpen, onClose, onSuccess }) {
             console.error('Errore di rete:', err);
         }
 
+
+
+
+
+
+       /* if (onSuccess) {
+            onSuccess({
+                id: Date.now(),
+                nome: titolo,
+                categoria,
+                stato,
+                note: descrizione,
+            });
+        }
+
+    setTitolo('');
+    setCategoria('Taglio');
+    setStato('Disponibile');
+    setDescrizione('');
+    onClose();*/
     };
 
 
@@ -68,8 +88,8 @@ export default function InsertAttrezzo({ isOpen, onClose, onSuccess }) {
                         <input className="input"
                         type="text"
                         placeholder="es. Tagliaerba Honda, Decespugliatore Stihl"
-                        value={titolo}
-                        onChange={(e) => setTitolo(e.target.value)}
+                        value={nome_attrezzo}
+                        onChange={(e) => setNomeAttrezzo(e.target.value)}
                         required
                         />
                     </label>
@@ -100,8 +120,8 @@ export default function InsertAttrezzo({ isOpen, onClose, onSuccess }) {
                         <textarea
                         rows="3"
                         placeholder="Data ultimo tagliando, affilatura lame, note di manutenzione..."
-                        value={descrizione}
-                        onChange={(e) => setDescrizione(e.target.value)}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
                         />
                     </label>
 
