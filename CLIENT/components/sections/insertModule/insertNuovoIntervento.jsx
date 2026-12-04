@@ -43,19 +43,19 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
             const data = await response.json();
 
             if (!response.ok) {
-            console.error(data.errore || 'Errore durante il salvataggio');
-            return;
+                console.error(data.errore || 'Errore durante il salvataggio');
+                return;
             }
 
             if (onSuccess) {
-            onSuccess(data);
+                onSuccess(data);
             }
 
             onClose();
         } catch (err) {
             console.error('Errore di rete:', err);
         }
-
+        
     };
 
 
@@ -92,13 +92,20 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                     <div className="modal-row">
                         <label className="campo">
                         Categoria / Tipo Intervento
-                        <select className="input" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-                            <option value="Taglio">✂️ Taglio</option>
-                            <option value="Irrigazione">💧 Irrigazione</option>
-                            <option value="Potatura">🌿 Potatura</option>
-                            <option value="Semina">🌾 Semina</option>
-                            
-                        </select>
+                       <input
+                            className="input"
+                            type="text"
+                            list="categorie-suggerite"
+                            value={categoria}
+                            onChange={(e) => setCategoria(e.target.value)}
+                            placeholder="Scegli o scrivi una categoria"
+                        />
+                        <datalist id="categorie-suggerite">
+                            <option value="Taglio" />
+                            <option value="Irrigazione" />
+                            <option value="Potatura" />
+                            <option value="Semina" />
+                        </datalist>
                         </label>
 
                         <label className="campo">

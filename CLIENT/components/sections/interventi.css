@@ -39,3 +39,158 @@
     cursor: pointer;
     text-align: center;
 }
+.cardContainer{
+    display: flex;
+    flex-direction: row;       /* Li mette in riga (è già il valore predefinito di flex) */
+    align-items: flex-start;       /* Li allinea verticalmente al centro tra loro */
+    justify-content: center; /* Li tiene tutti a sinistra */
+    width: 100%;
+    padding-top: 1%;
+    padding-bottom: 1%;
+    gap: 1%;
+}
+.card{
+    background-color: #f5f5f5;
+    border-radius: 10px;
+    padding: 1%;
+    width: 100%;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+#scaduti{
+    border: 1px solid red;
+    border-top: 4px solid red;
+}
+#scadenzaImminente{
+    border: 1px solid orange;
+    border-top: 4px solid orange;
+}
+#scadenzaLunga{
+    border: 1px solid green;
+    border-top: 4px solid green;
+}
+.cardHeader{
+    background-color: transparent; /* Colore di sfondo per l'intestazione */
+    width: 100%;
+}
+.titoloCard{
+    font-family: 'Poppins', sans-serif;
+    font-weight: bold;
+    font-size: 150%;
+    color: #000000;
+    margin-top: 0%;
+    margin-bottom: 1%;
+}
+.titoloTask{
+    font-family: 'Poppins', sans-serif;
+    font-weight: bold;
+    font-size: 120%;
+    color: #000000;
+    margin-top: 0%;
+    margin-bottom: 1%;
+    padding-left: 4%;
+    padding-top: 2%;
+}
+.titleTaskContainer{
+    display: flex;
+    align-items: center;       /* allinea verticalmente h3 e p */
+    justify-content: flex-start;
+    width: 100%;
+}
+.cardBody{
+    background-color: transparent; /* Colore di sfondo per il corpo della card */
+    width: 100%;
+    border: 1px solid #c8c8c8; /* Bordo grigio chiaro */
+    margin-bottom: 1%;
+    border-radius: 10px;
+    margin-top: 6%;
+}
+.paraTask{
+    font-size: 85%;
+    padding-left: 4%;
+    padding-right: 4%;
+    color: gray;
+    padding-top: 1%;
+}
+.paraScadenza{
+    font-size: 85%;
+    padding-left: 3%;
+    color: rgb(103, 4, 4);
+    background-color: #FEE2E2;
+    border: 1px dashed red;
+    border-radius: 5px;
+    width: 80%;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 4%;
+    margin-bottom: 4%;
+}
+#giorniScadenzaImminente{
+    color: #C79B79;
+    background-color: #ffc8001e;
+    border: 1px dashed rgb(255, 166, 0);
+}
+#giorniScadenzaLunga{
+    color: #12B981;
+    background-color: #e8f5e9;
+    border: 1px dashed rgb(18, 185, 129);
+}
+.categoriaTask{
+    font-size: 80%;
+    font-weight: bold;
+    margin-left: auto;
+    margin-right: 5%;
+    border-radius: 15px;
+    padding: 1%;
+    margin-top: 2%;
+    background-color: #c5ecda;
+    text-align: center;
+}
+.completeTask{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    color: white;
+    background-color: #12B981; 
+    border: none; 
+    border-radius: 9px;
+    width: 32%;
+    padding-top: 0.5%;
+    padding-bottom: 0.5%;
+    cursor: pointer;
+    text-align: center;
+    margin-bottom: 4%;
+    margin-left: 3%;
+    padding-top: 1%;
+    padding-bottom: 1%;
+}
+.hrTask{
+    width: 93%;
+    border: none;
+    height: 1px;
+    background-color: #c8c8c8;
+}
+.nessunTaskContainer{
+    margin-top: 20%;
+    margin-bottom: 20%;
+}
+.nessunTask{
+    text-align: center;
+    font-weight: bold;
+    font-size: 110%;
+    color: gray;
+    margin-left: auto;
+    margin-right: auto;
+}
+.nessunTask-Button{
+    display: flex;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: transparent;
+    color: gray;
+    border: 1px dashed gray;
+    margin-top: 5%;
+    border-radius: 5px;
+    font-size: 90%;
+    cursor: pointer;
+}
