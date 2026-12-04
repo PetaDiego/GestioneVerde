@@ -46,16 +46,42 @@ export default function Magazzino({ utente, onLogout }) {
   }, [caricaAttrezzi]);
 
   // Commuta lo stato dell'attrezzo tra 'Disponibile' e 'In Manutenzione'
-  const modificaStato = (id) => {
-    setAttrezzi((prev) =>
-      prev.map((item) => {
-        const itemId = item.id_attrezzo ?? item.id;
-        if (itemId !== id) return item;
-        const prossimoStato =
-          item.stato === 'Disponibile' ? 'In Manutenzione' : 'Disponibile';
-        return { ...item, stato: prossimoStato };
-      })
+  const modificaStato = async (id) => {
+    setErrore('');
+    const token = localStorage.getItem('token');
+
+    const attrezzoCorrente = attrezzi.find(
+      (item) => (item.id_attrezzo ?? item.id) === id
     );
+    if (!attrezzoCorrente) return;
+
+    const prossimoStato = attrezzoCorrente.stato === 'Disponibile' ? 'In Manutenzione' : 'Disponibile';
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/magazzino/${id}/stato`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ stato: prossimoStato }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrore(
+          data.errore || 'Errore durante l’aggiornamento dello stato dell’attrezzo'
+        );
+        return;
+      }
+
+      caricaAttrezzi();
+    } catch (err) {
+      console.error('Errore di rete:', err);
+      setErrore('Impossibile contattare il server');
+    }
   };
 
   // Rimuove l'attrezzo dalla lista tramite l'id

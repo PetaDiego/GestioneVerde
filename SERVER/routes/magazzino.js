@@ -92,11 +92,11 @@ router.put('/:id/stato', verificaToken, async (req, res) => {
     // Query di aggiornamento dello stato dell'intervento nel database
     const [risultato] = await db.query(
       `UPDATE Attrezzo 
-        SET stato = '?'
+        SET stato = ?
         WHERE id_attrezzo = ?`,
       [
         stato,
-        id_attrezzo
+        idAttrezzo
       ]
     );
 
