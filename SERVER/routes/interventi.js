@@ -3,7 +3,7 @@ const router = express.Router();
 const db = require('../config/db');
 const verificaToken = require('../middleware/auth'); // usa il tuo middleware JWT
 
-// POST /api/interventi
+// POST /api/interventi - per fare richieste di tipo POST: inserire un nuovo intervento nel database
 router.post('/', verificaToken, async (req, res) => {
   const {
     titolo,
@@ -48,6 +48,118 @@ router.post('/', verificaToken, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ errore: 'Errore durante il salvataggio dell’intervento' });
+  }
+});
+
+// GET /api/interventi?stato=...&id_zona=...&data=... per fare richieste di tipo GET: leggere gli interventi dal database con filtri
+router.get('/', verificaToken, async (req, res) => {
+  const { stato, id_zona, data } = req.query;
+
+  let sql = `
+    SELECT 
+      t.id_task,
+      t.titolo,
+      t.descrizione,
+      t.categoria,
+      t.data_programmata,
+      t.periodicita,
+      t.stato,
+      t.giorni_maturazione,
+      t.data_raccolta_prevista,
+      t.id_zona
+    FROM Task t
+    WHERE 1=1
+  `;
+  const params = [];
+
+  if (stato) {
+    sql += ' AND t.stato = ?';
+    params.push(stato);
+  }
+
+  if (id_zona) {
+    sql += ' AND t.id_zona = ?';
+    params.push(Number(id_zona));
+  }
+
+  if (data) {
+    sql += ' AND t.data_programmata = ?';
+    params.push(data);
+  }
+
+  sql += ' GROUP BY t.id_task ORDER BY t.data_programmata ASC, t.id_task DESC';
+
+  try {
+    const [righe] = await db.query(sql, params);
+    res.json(righe);
+  } catch (err) {
+    console.error('Errore GET /api/interventi:', err.code, err.sqlMessage || err.message);
+    res.status(500).json({ errore: 'Errore durante la lettura dal database' });
+  }
+});
+
+// PUT /api/interventi/:id/completa per completare un intervento esistente
+router.put('/:id/completa', verificaToken, async (req, res) => {
+  const { id } = req.params;
+  const idTask=Number(id); // Converti l'id in numero
+
+  // L'id dell'utente arriva dal JWT decodificato dal middleware
+  const idUtente = req.utente?.id_utente;
+
+  if (!id) {
+    return res.status(400).json({ errore: 'ID intervento non valido' });
+  }
+
+  try {
+    // Query di aggiornamento dello stato dell'intervento nel database
+    const [risultato] = await db.query(
+      `UPDATE Task 
+        SET stato = 'Completato'
+        WHERE id_task = ?`,
+      [
+        idTask
+      ]
+    );
+
+    res.status(200).json({
+      messaggio: 'Intervento completato con successo',
+      id_intervento: idTask
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ errore: 'Errore durante il salvataggio dell’intervento' });
+  }
+});
+
+// DELETE /api/interventi/:id/delete per eliminare un intervento esistente
+router.delete('/:id/delete', verificaToken, async (req, res) => {
+  const { id } = req.params;
+  const idTask=Number(id); // Converti l'id in numero
+
+  // L'id dell'utente arriva dal JWT decodificato dal middleware
+  const idUtente = req.utente?.id_utente;
+
+  if (!id) {
+    return res.status(400).json({ errore: 'ID intervento non valido' });
+  }
+
+  try {
+    // Query di eliminazione dell'intervento dal database
+    const [risultato] = await db.query(
+      `DELETE FROM Task 
+        WHERE id_task = ?`,
+      [
+        idTask
+      ]
+    );
+
+    res.status(200).json({
+      messaggio: 'Intervento eliminato con successo',
+      id_intervento: idTask
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ errore: 'Errore durante l’eliminazione dell’intervento' });
   }
 });
 

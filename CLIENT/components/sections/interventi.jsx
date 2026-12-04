@@ -1,42 +1,236 @@
-import { useState } from 'react'; 
+import { useState, useEffect, useCallback  } from 'react'; 
 // crea memoria del componente, per salvare i dati dell'utente e lo stato della pagina (login/registrazione)
 import './interventi.css'
 import InsertIntervento from './insertModule/insertNuovoIntervento.jsx'
 
+
 export default function SezioneInterventi({ utente, onLogout }) {
 
-  const [modalAperta, setModalAperta] = useState(false);
+    const [modalAperta, setModalAperta] = useState(false);
 
-  return (
-    <div id="interventi">
+    const [interventi, setInterventi] = useState([]);
+    const [errore, setErrore] = useState('');
 
-        <div id="Contenitore-titolo-button">
-            <div id="ContenitoreTitolo">
-                <h2 className='titolo'>🚦 Semaforo Interventi & Scadenze</h2>
-                <p className="sottotitolo">Pianifica le attività di cura del verde con priorità semaforica automatica.</p>
+    const caricaInterventi = useCallback(async (filtri = {}) => {
+        setErrore('');
+        const token = localStorage.getItem('token');
+
+        const params = new URLSearchParams();
+        if (filtri.stato) params.append('stato', filtri.stato);
+        if (filtri.id_zona) params.append('id_zona', filtri.id_zona);
+        if (filtri.data) params.append('data', filtri.data);
+
+        const queryString = params.toString();
+        const url = `http://localhost:3000/api/interventi${queryString ? `?${queryString}` : ''}`;
+
+        try {
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            setErrore(data.errore || 'Errore nel caricamento degli interventi');
+            return;
+        }
+
+        setInterventi(data);
+        } catch (err) {
+            console.error('Errore di rete:', err);
+            setErrore('Impossibile contattare il server');
+        }
+    }, []);
+
+    useEffect(() => {
+        caricaInterventi();
+    }, [caricaInterventi]);
+
+    function completaTask(id_task) {
+        const token = localStorage.getItem('token');
+
+        fetch(`http://localhost:3000/api/interventi/${id_task}/completa`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.errore) {
+                setErrore(data.errore);
+            } else {
+                // Ricarica gli interventi dopo aver completato un task
+                caricaInterventi();
+            }
+        })
+        .catch(err => {
+            console.error('Errore di rete:', err);
+            setErrore('Impossibile contattare il server');
+        });
+    }
+
+    function GiorniScadenza(data_programmata) {
+        const oggi = new Date();
+        const dataIntervento = new Date(data_programmata);
+        const differenza = dataIntervento - oggi;
+        const giorni = Math.ceil(differenza / (1000 * 60 * 60 * 24));
+        return giorni;
+    }
+
+    const scaduti = [];
+    const scadenzaImminente = [];
+    const scadenzaLunga = [];
+
+    interventi.forEach((task)=> {
+        if(task.stato=='Completato') {
+            return; // Ignora i task completati
+        }
+        const gg = GiorniScadenza(task.data_programmata);
+        if (gg < 0) {
+            scaduti.push(task);
+        } else if (gg <= 2) {
+            scadenzaImminente.push(task);
+        } else {
+            scadenzaLunga.push(task);
+        }
+    });
+    //console.log('Scaduti:', scaduti);
+    //console.log('Scadenza Imminente:', scadenzaImminente);
+    //console.log('Scadenza Lunga:', scadenzaLunga);
+
+
+    return (
+        <div id="interventi">
+
+            <div id="Contenitore-titolo-button">
+                <div id="ContenitoreTitolo">
+                    <h2 className='titolo'>🚦 Semaforo Interventi & Scadenze</h2>
+                    <p className="sottotitolo">Pianifica le attività di cura del verde con priorità semaforica automatica.</p>
+                </div>
+
+                {/*quando premo il bottone modalAperta diventa true*/}
+                <button type="button" className="taskButton" onClick={() => setModalAperta(true)}>
+                    <b>+ Nuovo task</b>
+                </button>
+
+                
+                <InsertIntervento
+                    //all inzio modalAperta=false, quindi isOpen è false
+                    isOpen={modalAperta}
+                    onClose={() => setModalAperta(false)}
+                    onSuccess={(data) => {
+                        caricaInterventi(); // Ricarica gli interventi dopo l'inserimento
+                    }}
+                />
             </div>
 
-            {/*quando premo il bottone modalAperta diventa true*/}
-            <button type="button" className="taskButton" onClick={() => setModalAperta(true)}>
-                <b>+ Aggiungi un nuovo task</b>
-            </button>
+            {errore && <p className="errore">{errore}</p>}
+            
+            <div className="cardContainer">
+                <div className="card" id="scaduti">
+                    <div className="cardHeader">   
+                        <h3 className="titoloCard">Scaduti:</h3>
+                    </div>
+                    
+                    {/*Controllo se ci sono task scaduti, se non ci sono stampo un messaggio*/}
+                    {scaduti.length === 0 ? (
+                        <div className="nessunTaskContainer">
+                            <p className="nessunTask">🍾</p>
+                            <p className="nessunTask">Nessun task scaduto</p>
+                            <button type="button" className="nessunTask-Button" onClick={() => setModalAperta(true)}>
+                                <b>+ Nuovo task</b>
+                            </button>
+                        </div>
+                        
+                    ) : (
+                        scaduti.map((item) => (
+                            <div className="cardBody" key={item.id_task}>
+                                <div className="titleTaskContainer"> 
+                                    <h4 className="titoloTask"><strong>{item.titolo}</strong></h4> 
+                                    <p className="categoriaTask">🗂️ {item.categoria}</p>
+                                </div>
+                                
+                                <p className="paraTask">🌳 Zona: <b>{item.zona}</b></p>
+                                <p className="paraTask">📅 Data programmata: <b>{new Date(item.data_programmata).toLocaleDateString()}</b></p>
+                                <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
+                                <p className="paraScadenza">⚠️ Scaduto da: <b>{ GiorniScadenza(item.data_programmata) * -1 } giorni</b></p>
+                                <hr className="hrTask"></hr>
+                                <button className="completeTask" type="button" onClick={() => completaTask(item.id_task)}><b>✅ FATTO</b></button>
+                            </div>
+                        ))
+                    )}
+                </div>
 
-            <InsertIntervento
-                //all inzio modalAperta=false, quindi isOpen è false
-                isOpen={modalAperta}
-                onClose={() => setModalAperta(false)}
-            />
+                <div className="card" id="scadenzaImminente">
+                    <h3 className="titoloCard">In scadenza: </h3>
+
+                    {/*Controllo se ci sono task con scadenza imminente, se non ci sono stampo un messaggio*/}
+                    {scadenzaImminente.length === 0 ? (
+                        <div className="nessunTaskContainer">
+                            <p className="nessunTask">👍</p>
+                            <p className="nessunTask">Nessun task con scadenza a breve</p>
+                            <button type="button" className="nessunTask-Button" onClick={() => setModalAperta(true)}>
+                                <b>+ Nuovo task</b>
+                            </button>
+                        </div>
+                    ) : (
+                        scadenzaImminente.map((item) => (
+                            <div className="cardBody" key={item.id_task}>
+                                <div className="titleTaskContainer"> 
+                                    <h4 className="titoloTask"><strong>{item.titolo}</strong></h4> 
+                                    <p className="categoriaTask">🗂️ {item.categoria}</p>
+                                </div>
+                                
+                                <p className="paraTask">🌳 Zona: <b>{item.zona}</b></p>
+                                <p className="paraTask">📅 Data programmata: <b>{new Date(item.data_programmata).toLocaleDateString()}</b></p>
+                                <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
+                                <p className="paraScadenza" id="giorniScadenzaImminente">Scade tra: <b>{ GiorniScadenza(item.data_programmata) } giorni</b></p>
+                                <hr className="hrTask"></hr>
+                                <button className="completeTask" type="button" onClick={() => completaTask(item.id_task)}><b>✅ FATTO</b></button>
+                            
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                <div className="card" id="scadenzaLunga">
+                    <h3 className="titoloCard">Interventi regolari: </h3>
+
+                    {/*Controllo se ci sono task con scadenza lunga, se non ci sono stampo un messaggio*/}
+                    {scadenzaLunga.length === 0 ? (
+                        <div className="nessunTaskContainer">
+                            <p className="nessunTask">🎉</p>
+                            <p className="nessunTask">Nessun task con scadenza lunga</p>
+                            <button type="button" className="nessunTask-Button" onClick={() => setModalAperta(true)}>
+                                <b>+ Nuovo task</b>
+                            </button>
+                        </div>
+                    ) : (
+                        scadenzaLunga.map((item) => (
+                            <div className="cardBody" key={item.id_task}>
+                                <div className="titleTaskContainer"> 
+                                    <h4 className="titoloTask"><strong>{item.titolo}</strong></h4> 
+                                    <p className="categoriaTask">🗂️ {item.categoria}</p>
+                                </div>
+                                
+                                <p className="paraTask">🌳 Zona: <b>{item.zona}</b></p>
+                                <p className="paraTask">📅 Data programmata: <b>{new Date(item.data_programmata).toLocaleDateString()}</b></p>
+                                <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
+                                <p className="paraScadenza" id="giorniScadenzaLunga">Scade tra: <b>{ GiorniScadenza(item.data_programmata) } giorni</b></p>
+                                <hr className="hrTask"></hr>
+                                <button className="completeTask" type="button" onClick={() => completaTask(item.id_task)}><b>✅ FATTO</b></button>
+                            </div>
+                        ))    
+                    )}
+                </div>
+
+            </div>
+
         </div>
-        
-        <div calssnName="cards">
-            <div className="card1"></div>
-
-            <div className="card2"></div>
-
-            <div className="card3"></div>
-
-        </div>
-
-    </div>
-  );
+    );
 }
