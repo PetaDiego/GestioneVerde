@@ -59,10 +59,30 @@ export default function Magazzino({ utente, onLogout }) {
   };
 
   // Rimuove l'attrezzo dalla lista tramite l'id
-  const eliminaAttrezzo = (id) => {
-    setAttrezzi((prev) =>
-      prev.filter((item) => (item.id_attrezzo ?? item.id) !== id)
-    );
+  const eliminaAttrezzo = async (id) => {
+    setErrore('');
+    const token = localStorage.getItem('token');
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/magazzino/${id}/delete`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrore(data.errore || 'Errore durante l’eliminazione dell’attrezzo');
+        return;
+      }
+
+      caricaAttrezzi();
+    } catch (err) {
+      console.error('Errore di rete:', err);
+      setErrore('Impossibile contattare il server');
+    }
   };
 
   return (

@@ -113,7 +113,7 @@ router.put('/:id/stato', verificaToken, async (req, res) => {
 
 // DELETE /api/magazzino/:id/delete per eliminare un attrezzo esistente
 router.delete('/:id/delete', verificaToken, async (req, res) => {
-  const idAttrezzo=Number(id); // Converti l'id in numero
+  const idAttrezzo=Number(req.params.id); // Converti l'id in numero
 
   if (!idAttrezzo) {
     return res.status(400).json({ errore: 'ID attrezzo non valido' });
