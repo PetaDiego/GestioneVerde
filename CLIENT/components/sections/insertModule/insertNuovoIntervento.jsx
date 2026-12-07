@@ -1,4 +1,4 @@
-import { useState } from 'react'; 
+import { useState, useEffect, useCallback} from 'react'; 
 // crea memoria del componente, per salvare i dati dell'utente e lo stato della pagina (login/registrazione)
 import './insertIntervento.css'
 
@@ -13,13 +13,124 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
     const [periodicita, setPeriodicita] = useState(0);
     const [descrizione, setDescrizione] = useState('');
 
+
+    //Va messo prima del reuturn, null nell' if(!isOpen) return null; ) altrimenti non funziona
+    //Funzione per prelevare le zone e gli attrezzi da database e popolare i select
+    const [zone, setZone] = useState([]);
+    const [erroreZone, setErroreZone] = useState('');
+
+    const caricaZone = useCallback(async (filtri = {}) => {
+        setErroreZone('');
+        const token = localStorage.getItem('token');
+    
+        const params = new URLSearchParams();
+        if (filtri.id_utente) params.append('id_utente', filtri.id_utente);
+        if (filtri.id_zona) params.append('id_zona', filtri.id_zona);
+        if (filtri.superfice) params.append('superfice', filtri.superfice);
+    
+        const queryString = params.toString();
+        const url = `http://localhost:3000/api/zone${queryString ? `?${queryString}` : ''}`;
+    
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+    
+            const data = await response.json();
+    
+            if (!response.ok) {
+                setErroreZone(data.errore || 'Errore nel caricamento delle zone');
+                return;
+            }
+    
+            setZone(data);
+        } catch (err) {
+            console.error('Errore di rete:', err);
+            setErroreZone('Impossibile contattare il server');
+        }
+    }, []);
+    
+    useEffect(() => {
+        caricaZone();
+    }, [caricaZone]);
+
+
+    //Recupero degli attrezzi dal database per popolare il select degli attrezzi
+    const [attrezzi, setAttrezzi] = useState([]);
+    const [erroreAttrezzi, setErroreAttrezzi] = useState('');
+
+    const caricaAttrezzi = useCallback(async (filtri = {}) => {
+        setErroreAttrezzi('');
+        const token = localStorage.getItem('token');
+    
+        const params = new URLSearchParams();
+        if (filtri.stato) params.append('stato', filtri.stato);
+        if (filtri.id_utente) params.append('id_utente', filtri.id_utente);
+    
+        const queryString = params.toString();
+        const url = `http://localhost:3000/api/magazzino${queryString ? `?${queryString}` : ''}`;
+    
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+    
+            const data = await response.json();
+    
+            if (!response.ok) {
+                setErroreAttrezzi(data.errore || 'Errore nel caricamento degli attrezzi');
+                return;
+            }
+    
+            setAttrezzi(data);
+        } catch (err) {
+            console.error('Errore di rete:', err);
+            setErroreAttrezzi('Impossibile contattare il server');
+        }
+    }, []);
+    
+    useEffect(() => {
+        caricaAttrezzi();
+    }, [caricaAttrezzi]);
+    //console.log(attrezzi);
+
+    const [attrezziSelezionati, setAttrezziSelezionati] = useState([]);
+
+    function popolaAttrezziSelezionati(idAttrezzo) {
+        const numId = Number(idAttrezzo);
+        setAttrezziSelezionati((prev) =>{
+            if(prev.includes(numId)){
+                return prev.filter((id) => id !== numId);
+            }
+            else {
+                return [...prev, numId];
+            }
+            
+        });
+    }
+    //console.log('Attrezzi selezionati:', attrezziSelezionati);
+
+
+    
     if (!isOpen) return null;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         const token = localStorage.getItem('token');
-
+        let idsAttrezzi=[];
+        if(attrezziSelezionati.length===0){
+            idsAttrezzi=[];
+        }
+        else{
+            idsAttrezzi=attrezziSelezionati;
+        }
         try {
             const response = await fetch('http://localhost:3000/api/interventi', {
             method: 'POST',
@@ -36,7 +147,8 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                 stato: 'Da fare',
                 giorni_maturazione: null,
                 data_raccolta_prevista: null,
-                id_zona: 1 //Mettere a posto per inserire la zona giusta
+                id_zona: Number(id_zona),
+                idsAttrezzi
             })
             });
 
@@ -57,7 +169,6 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
         }
         
     };
-
 
     return (
 
@@ -84,8 +195,15 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
 
                     <label className="campo">
                         Zona Verde Associata 
-                        <select className="input" value={id_zona} onChange={(e) => setZonaId(e.target.value)}>
+                        {zone.length === 0 && <p className="errore">Non hai zone registrate. Crea una zona prima di programmare un intervento.</p>}
+                        {erroreZone && <p className="errore">{erroreZone}</p>}
+                        <select className="input" value={id_zona} onChange={(e) => setZonaId(e.target.value)} required>
                             <option value="">-- Seleziona una delle tue zone --</option>
+                            {zone.map((zona) => (
+                                <option key={zona.id_zona} value={zona.id_zona}>
+                                    {zona.nome_zona}
+                                </option>
+                            ))}
                         </select>
                     </label>
 
@@ -114,15 +232,32 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                             type="date"
                             value={data_programmata}
                             onChange={(e) => setDataProgrammata(e.target.value)}
+                            required
                         />
                         </label>
                     </div>
 
                     <label className="campo">
                         Attrezzo Necessario (Opzionale)
-                        <select className="input" value={attrezzoId} onChange={(e) => setAttrezzoId(e.target.value)}>
-                        <option value="">-- Nessun attrezzo (manuale) --</option>
-                        </select>
+                        {attrezzi.length === 0 && <p className="errore">Non hai attrezzi registrati. Crea un attrezzo prima di programmare un intervento.</p>}
+                        {erroreAttrezzi && <p className="errore">{erroreAttrezzi}</p>}
+                        <div className='checkbox-grid'>
+                        {attrezzi.map((attrezzo) => {
+                            const idNum = Number(attrezzo.id_attrezzo);
+                            return (
+                                <div className="container-checkbox" key={attrezzo.id_attrezzo} >
+                                    <label className="checkbox-label">
+                                        <input type="checkbox" className="checkbox" value={attrezzo.id_attrezzo} 
+                                        checked={attrezziSelezionati.includes(idNum)}
+                                        onChange={() => popolaAttrezziSelezionati(idNum)}
+                                        />
+                                        {attrezzo.nome_attrezzo}
+                                    </label>
+                                </div>
+                            );
+                            })
+                        }
+                        </div>
                     </label>
 
                     <label className="campo">

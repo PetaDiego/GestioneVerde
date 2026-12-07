@@ -14,17 +14,20 @@ router.post('/', verificaToken, async (req, res) => {
     stato,
     giorni_maturazione,
     data_raccolta_prevista,
-    id_zona
+    id_zona,
+    id_attrezzo,
+    idsAttrezzi= []
   } = req.body;
 
   // L'id dell'utente arriva dal JWT decodificato dal middleware
   const idUtente = req.utente?.id_utente;
 
-  if (!titolo || !data_programmata) {
-    return res.status(400).json({ errore: 'Titolo e data programmata sono obbligatori' });
+  if (!titolo || !data_programmata || !id_zona) {
+    return res.status(400).json({ errore: 'Titolo, data programmata e zona sono obbligatori' });
   }
 
   try {
+    
     // Adatta i nomi delle colonne (es. Intervento, id_zona, ecc.) alle tue tabelle reali su MySQL
     const [risultato] = await db.query(
       `INSERT INTO Task 
@@ -35,11 +38,25 @@ router.post('/', verificaToken, async (req, res) => {
         descrizione,
         categoria,
         data_programmata,
-        periodicita,
+        Number(periodicita) || 0,
         stato,
         id_zona
       ]
     );
+
+    const nuovoIdTask = risultato.insertId;
+    console.log('Nuovo ID Task:', nuovoIdTask);
+    
+    if(idsAttrezzi.length > 0){
+      for(const attr of idsAttrezzi){ //Metto of così attr vale esattament come l'oggetto dell'array, con in invece vale l'indice
+        let nAttr=Number(attr)
+        console.log("Inserisco Attrezzo:  ", nAttr)
+        await db.query(
+          'INSERT INTO necessita (id_task, id_attrezzo) VALUES (?, ?)',
+        [nuovoIdTask, nAttr]
+      );
+      }
+    }
 
     res.status(201).json({
       messaggio: 'Intervento salvato con successo',
@@ -66,8 +83,13 @@ router.get('/', verificaToken, async (req, res) => {
       t.stato,
       t.giorni_maturazione,
       t.data_raccolta_prevista,
-      t.id_zona
+      t.id_zona,
+      z.nome_zona,
+      GROUP_CONCAT(DISTINCT a.nome_attrezzo ORDER BY a.nome_attrezzo SEPARATOR ', ') AS attrezzi
     FROM Task t
+    LEFT JOIN Zona z ON t.id_zona = z.id_zona
+    LEFT JOIN Necessita n ON n.id_task=t.id_task
+    LEFT JOIN Attrezzo a ON a.id_attrezzo=n.id_attrezzo
     WHERE 1=1
   `;
   const params = [];
@@ -131,8 +153,8 @@ router.put('/:id/completa', verificaToken, async (req, res) => {
   }
 });
 
-// DELETE /api/interventi/:id/delete per eliminare un intervento esistente
-router.delete('/:id/delete', verificaToken, async (req, res) => {
+// DELETE /api/interventi/:id/elimina per eliminare un intervento esistente
+router.delete('/:id/elimina', verificaToken, async (req, res) => {
   const { id } = req.params;
   const idTask=Number(id); // Converti l'id in numero
 
@@ -140,7 +162,7 @@ router.delete('/:id/delete', verificaToken, async (req, res) => {
   const idUtente = req.utente?.id_utente;
 
   if (!id) {
-    return res.status(400).json({ errore: 'ID intervento non valido' });
+    return res.status(400).json({ errore: 'ID task non valido' });
   }
 
   try {
@@ -154,12 +176,12 @@ router.delete('/:id/delete', verificaToken, async (req, res) => {
     );
 
     res.status(200).json({
-      messaggio: 'Intervento eliminato con successo',
-      id_intervento: idTask
+      messaggio: 'Task eliminato con successo',
+      id_task: idTask
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ errore: 'Errore durante l’eliminazione dell’intervento' });
+    res.status(500).json({ errore: 'Errore durante l’eliminazione del task. ' });
   }
 });
 

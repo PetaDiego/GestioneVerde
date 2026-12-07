@@ -24,21 +24,20 @@ export default function SezioneInterventi({ utente, onLogout }) {
         const url = `http://localhost:3000/api/interventi${queryString ? `?${queryString}` : ''}`;
 
         try {
-        const response = await fetch(url, {
-            method: 'GET',
-            headers: {
-                Authorization: `Bearer ${token}`
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setErrore(data.errore || 'Errore nel caricamento degli interventi');
+                return;
             }
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            setErrore(data.errore || 'Errore nel caricamento degli interventi');
-            return;
-        }
-
-        setInterventi(data);
+            setInterventi(data);
         } catch (err) {
             console.error('Errore di rete:', err);
             setErrore('Impossibile contattare il server');
@@ -87,6 +86,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
     const scadenzaLunga = [];
 
     interventi.forEach((task)=> {
+        //console.log(task.attrezzi);
         if(task.stato=='Completato') {
             return; // Ignora i task completati
         }
@@ -102,6 +102,30 @@ export default function SezioneInterventi({ utente, onLogout }) {
     //console.log('Scaduti:', scaduti);
     //console.log('Scadenza Imminente:', scadenzaImminente);
     //console.log('Scadenza Lunga:', scadenzaLunga);
+    function eliminaTask(id_task) {
+        const token = localStorage.getItem('token');
+
+        fetch(`http://localhost:3000/api/interventi/${id_task}/elimina`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.errore) {
+                setErrore(data.errore);
+            } else {
+                // Ricarica gli interventi dopo aver eliminato un task
+                caricaInterventi();
+            }
+        })
+        .catch(err => {
+            console.error('Errore di rete:', err);
+            setErrore('Impossibile contattare il server');
+        });
+    }
 
 
     return (
@@ -152,15 +176,17 @@ export default function SezioneInterventi({ utente, onLogout }) {
                             <div className="cardBody" key={item.id_task}>
                                 <div className="titleTaskContainer"> 
                                     <h4 className="titoloTask"><strong>{item.titolo}</strong></h4> 
-                                    <p className="categoriaTask">🗂️ {item.categoria}</p>
+                                    <p className="categoriaTask">🌲 {item.categoria}</p>
                                 </div>
                                 
-                                <p className="paraTask">🌳 Zona: <b>{item.zona}</b></p>
+                                <p className="paraTask">🌳 Zona: <b>{item.nome_zona}</b></p>
                                 <p className="paraTask">📅 Data programmata: <b>{new Date(item.data_programmata).toLocaleDateString()}</b></p>
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
+                                <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
                                 <p className="paraScadenza">⚠️ Scaduto da: <b>{ GiorniScadenza(item.data_programmata) * -1 } giorni</b></p>
                                 <hr className="hrTask"></hr>
                                 <button className="completeTask" type="button" onClick={() => completaTask(item.id_task)}><b>✅ FATTO</b></button>
+                                <button className="deleteTask" type="button" onClick={() => eliminaTask(item.id_task)}><b>❌ ELIMINA</b></button>
                             </div>
                         ))
                     )}
@@ -183,16 +209,17 @@ export default function SezioneInterventi({ utente, onLogout }) {
                             <div className="cardBody" key={item.id_task}>
                                 <div className="titleTaskContainer"> 
                                     <h4 className="titoloTask"><strong>{item.titolo}</strong></h4> 
-                                    <p className="categoriaTask">🗂️ {item.categoria}</p>
+                                    <p className="categoriaTask">🌲 {item.categoria}</p>
                                 </div>
                                 
-                                <p className="paraTask">🌳 Zona: <b>{item.zona}</b></p>
+                                <p className="paraTask">🌳 Zona: <b>{item.nome_zona}</b></p>
                                 <p className="paraTask">📅 Data programmata: <b>{new Date(item.data_programmata).toLocaleDateString()}</b></p>
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
+                                <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
                                 <p className="paraScadenza" id="giorniScadenzaImminente">Scade tra: <b>{ GiorniScadenza(item.data_programmata) } giorni</b></p>
                                 <hr className="hrTask"></hr>
                                 <button className="completeTask" type="button" onClick={() => completaTask(item.id_task)}><b>✅ FATTO</b></button>
-                            
+                                <button className="deleteTask" type="button" onClick={() => eliminaTask(item.id_task)}><b>❌ ELIMINA</b></button>
                             </div>
                         ))
                     )}
@@ -215,15 +242,17 @@ export default function SezioneInterventi({ utente, onLogout }) {
                             <div className="cardBody" key={item.id_task}>
                                 <div className="titleTaskContainer"> 
                                     <h4 className="titoloTask"><strong>{item.titolo}</strong></h4> 
-                                    <p className="categoriaTask">🗂️ {item.categoria}</p>
+                                    <p className="categoriaTask">🌲 {item.categoria}</p>
                                 </div>
                                 
-                                <p className="paraTask">🌳 Zona: <b>{item.zona}</b></p>
+                                <p className="paraTask">🌳 Zona: <b>{item.nome_zona}</b></p>
                                 <p className="paraTask">📅 Data programmata: <b>{new Date(item.data_programmata).toLocaleDateString()}</b></p>
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
+                                <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
                                 <p className="paraScadenza" id="giorniScadenzaLunga">Scade tra: <b>{ GiorniScadenza(item.data_programmata) } giorni</b></p>
                                 <hr className="hrTask"></hr>
                                 <button className="completeTask" type="button" onClick={() => completaTask(item.id_task)}><b>✅ FATTO</b></button>
+                                <button className="deleteTask" type="button" onClick={() => eliminaTask(item.id_task)}><b>❌ ELIMINA</b></button>
                             </div>
                         ))    
                     )}
