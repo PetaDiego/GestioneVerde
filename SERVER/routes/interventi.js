@@ -19,8 +19,6 @@ router.post('/', verificaToken, async (req, res) => {
     idsAttrezzi= []
   } = req.body;
 
-  // L'id dell'utente arriva dal JWT decodificato dal middleware
-  const idUtente = req.utente?.id_utente;
 
   if (!titolo || !data_programmata || !id_zona) {
     return res.status(400).json({ errore: 'Titolo, data programmata e zona sono obbligatori' });
@@ -131,25 +129,56 @@ router.put('/:id/completa', verificaToken, async (req, res) => {
   if (!id) {
     return res.status(400).json({ errore: 'ID intervento non valido' });
   }
-
+  
   try {
-    // Query di aggiornamento dello stato dell'intervento nel database
-    const [risultato] = await db.query(
-      `UPDATE Task 
-        SET stato = 'Completato'
-        WHERE id_task = ?`,
-      [
-        idTask
-      ]
+    const [righe] = await db.query(`
+      SELECT 
+        periodicita
+        FROM task
+        WHERE id_task=?
+      `, [idTask]
     );
 
-    res.status(200).json({
-      messaggio: 'Intervento completato con successo',
-      id_intervento: idTask
+    if(righe.length===0){
+      return res.status(404).json({ errore: 'Intervento non trovato' });
+    }
+
+    const task=righe[0];
+    const periodicitaGiorni=Number(task.periodicita);
+
+    
+    if(periodicitaGiorni>0){
+      //Aggiorno la scadenza e rimetto in da fare.
+      await db.query(
+        `UPDATE Task
+         SET stato = 'Da fare',
+            data_programmata = DATE_ADD(data_programmata, INTERVAL ? DAY)
+         WHERE id_task = ?`,
+        [periodicitaGiorni, idTask]
+      );
+
+      return res.json({
+        messaggio: 'Intervento riprogrammato per la prossima scadenza',
+        riprogrammato: true
+      });
+    }
+
+    else{
+      await db.query(
+        `UPDATE Task
+          SET stato = 'Completato'
+          WHERE id_task = ?`,
+          [idTask]      
+      );
+    }
+    res.json({
+      messaggio: 'Intervento segnato come completato',
+      riprogrammato: false
     });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ errore: 'Errore durante il salvataggio dell’intervento' });
+  }
+  catch (err) {
+    console.error('Errore PUT /api/interventi:', err.code, err.sqlMessage || err.message);
+    res.status(500).json({ errore: 'Errore durante aggiornamento del task' });
   }
 });
 

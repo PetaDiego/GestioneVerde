@@ -3,6 +3,51 @@ const router = express.Router();
 const db = require('../config/db');
 const verificaToken = require('../middleware/auth'); // usa il tuo middleware JWT
 
+// POST /api/interventi - per fare richieste di tipo POST: inserire un nuovo intervento nel database
+router.post('/', verificaToken, async (req, res) => {
+  const {
+    nome_zona,
+    descrizone,
+    superficie_mq,
+    esposizione_solare,
+    id_utente,
+    tipo_vegetazione,
+    id_cliente
+  } = req.body;
+
+
+  if (!id_utente || !nome_zona) {
+    return res.status(400).json({ errore: 'id dell utente che inserisce e nome della zona obbligatori' });
+  }
+
+  try {
+    
+    // Adatta i nomi delle colonne (es. Intervento, id_zona, ecc.) alle tue tabelle reali su MySQL
+    const [risultato] = await db.query(
+      `INSERT INTO Zona 
+        (nome_zona, descrizone, superficie_mq, esposizione_solare, id_utente, tipo_vegetazione, id_cliente)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        nome_zona,
+        descrizone,
+        superficie_mq,
+        esposizione_solare,
+        id_utente,
+        tipo_vegetazione,
+        id_cliente
+      ]
+    );
+
+    res.status(201).json({
+      messaggio: 'Zona salvata con successo',
+      id_zona: risultato.insertId
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ errore: 'Errore durante il salvataggio della zona' });
+  }
+});
+
 
 
 // GET /api/zone?id_utente=...&id_zona=...&superfice=... per fare richieste di tipo GET: leggere le zone dal database con filtri

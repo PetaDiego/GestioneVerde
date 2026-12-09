@@ -49,6 +49,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
     }, [caricaInterventi]);
 
     function completaTask(id_task) {
+        
         const token = localStorage.getItem('token');
 
         fetch(`http://localhost:3000/api/interventi/${id_task}/completa`, {
@@ -181,6 +182,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
                                 
                                 <p className="paraTask">🌳 Zona: <b>{item.nome_zona}</b></p>
                                 <p className="paraTask">📅 Data programmata: <b>{new Date(item.data_programmata).toLocaleDateString()}</b></p>
+                                <p className="paraTask">🔁 Ripetizione: <b>{item.periodicita} giorni</b></p>
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
                                 <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
                                 <p className="paraScadenza">⚠️ Scaduto da: <b>{ GiorniScadenza(item.data_programmata) * -1 } giorni</b></p>
@@ -215,6 +217,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
                                 <p className="paraTask">🌳 Zona: <b>{item.nome_zona}</b></p>
                                 <p className="paraTask">📅 Data programmata: <b>{new Date(item.data_programmata).toLocaleDateString()}</b></p>
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
+                                <p className="paraTask">🔁 Ripetizione: <b>{item.periodicita} giorni</b></p>
                                 <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
                                 <p className="paraScadenza" id="giorniScadenzaImminente">Scade tra: <b>{ GiorniScadenza(item.data_programmata) } giorni</b></p>
                                 <hr className="hrTask"></hr>
@@ -247,6 +250,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
                                 
                                 <p className="paraTask">🌳 Zona: <b>{item.nome_zona}</b></p>
                                 <p className="paraTask">📅 Data programmata: <b>{new Date(item.data_programmata).toLocaleDateString()}</b></p>
+                                <p className="paraTask">🔁 Ripetizione: <b>{item.periodicita} giorni</b></p>
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
                                 <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
                                 <p className="paraScadenza" id="giorniScadenzaLunga">Scade tra: <b>{ GiorniScadenza(item.data_programmata) } giorni</b></p>
