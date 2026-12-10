@@ -6,7 +6,9 @@ export default function InsertZona({ isOpen, onClose, onSuccess }) {
   const [tipologiaVegetazione, setTipologiaVegetazione] = useState('');
   const [superficieMq, setSuperficieMq] = useState('');
   const [esposizioneSolare, setEsposizioneSolare] = useState('Pieno Sole');
-  const [noteAggiuntive, setNoteAggiuntive] = useState('');
+  const [descrizione, setDescrizione] = useState('');
+  const [idCliente, setIdCliente] = useState('');
+  const [id_utente, setIdUtente] = useState ('');
 
   if (!isOpen) return null;
 
@@ -14,6 +16,7 @@ export default function InsertZona({ isOpen, onClose, onSuccess }) {
     e.preventDefault();
 
     const token = localStorage.getItem('token');
+
 
     try {
       const response = await fetch('http://localhost:3000/api/zone', {
@@ -24,10 +27,12 @@ export default function InsertZona({ isOpen, onClose, onSuccess }) {
         },
         body: JSON.stringify({
           nome,
-          tipologia_vegetazione: tipologiaVegetazione,
+          descrizione,
           superficie_mq: superficieMq === '' ? null : Number(superficieMq),
           esposizione_solare: esposizioneSolare,
-          note: noteAggiuntive,
+          id_utente,
+          tipo_vegetazione: tipologiaVegetazione,
+          idCliente: idCliente === '' ? null : Number(idCliente)
         }),
       });
 
@@ -46,7 +51,9 @@ export default function InsertZona({ isOpen, onClose, onSuccess }) {
       setTipologiaVegetazione('');
       setSuperficieMq('');
       setEsposizioneSolare('Pieno Sole');
-      setNoteAggiuntive('');
+      setDescrizione('');
+      setIdCliente('');
+      setIdUtente('');
       onClose();
     } catch (err) {
       console.error('Errore di rete:', err);
@@ -59,7 +66,7 @@ export default function InsertZona({ isOpen, onClose, onSuccess }) {
         <div className="modal-header">
           <h3 className="h3">Crea Nuova Zona Verde</h3>
           <button type="button" className="btn-close" onClick={onClose}>
-            <b>✕</b>
+            <b>❌</b>
           </button>
         </div>
 
@@ -120,8 +127,8 @@ export default function InsertZona({ isOpen, onClose, onSuccess }) {
             <textarea
               rows="3"
               placeholder="Punti d'acqua, tipologia terreno, pendenze..."
-              value={noteAggiuntive}
-              onChange={(e) => setNoteAggiuntive(e.target.value)}
+              value={descrizione}
+              onChange={(e) => setDescrizione(e.target.value)}
             />
           </label>
 

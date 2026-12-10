@@ -112,7 +112,7 @@ export default function Magazzino({ utente, onLogout }) {
   };
 
   return (
-    <div id="interventi">
+    <div id="magazzino">
       <div className="contenitore">
         <div className="testo">
           <h2 className="titolo">🔧 Magazzino Attrezzi</h2>

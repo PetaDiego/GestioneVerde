@@ -9,7 +9,6 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
     const [id_zona, setZonaId] = useState('');
     const [categoria, setCategoria] = useState('Taglio');
     const [data_programmata, setDataProgrammata] = useState('');
-    const [attrezzoId, setAttrezzoId] = useState('');
     const [periodicita, setPeriodicita] = useState(0);
     const [descrizione, setDescrizione] = useState('');
 

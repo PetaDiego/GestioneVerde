@@ -3,20 +3,27 @@ const router = express.Router();
 const db = require('../config/db');
 const verificaToken = require('../middleware/auth'); // usa il tuo middleware JWT
 
-// POST /api/interventi - per fare richieste di tipo POST: inserire un nuovo intervento nel database
+// POST /api/zona - per fare richieste di tipo POST: inserire un nuovo intervento nel database
 router.post('/', verificaToken, async (req, res) => {
+
   const {
-    nome_zona,
-    descrizone,
+    nome,
+    descrizione,
     superficie_mq,
     esposizione_solare,
     id_utente,
     tipo_vegetazione,
-    id_cliente
+    idCliente
   } = req.body;
 
+  const idUtente = req.utente?.id_utente ?? req.utente?.id;
+  const idClienteFinale =
+      idCliente === '' || idCliente === undefined || idCliente === null
+        ? null
+        : Number(idCliente);
 
-  if (!id_utente || !nome_zona) {
+  //console.log(idUtente);
+  if (!idUtente || !nome) {
     return res.status(400).json({ errore: 'id dell utente che inserisce e nome della zona obbligatori' });
   }
 
@@ -25,16 +32,16 @@ router.post('/', verificaToken, async (req, res) => {
     // Adatta i nomi delle colonne (es. Intervento, id_zona, ecc.) alle tue tabelle reali su MySQL
     const [risultato] = await db.query(
       `INSERT INTO Zona 
-        (nome_zona, descrizone, superficie_mq, esposizione_solare, id_utente, tipo_vegetazione, id_cliente)
+        (nome_zona, descrizione, superficie_mq, esposizione_solare, id_utente, tipo_vegetazione, id_cliente)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
-        nome_zona,
-        descrizone,
+        nome,
+        descrizione,
         superficie_mq,
         esposizione_solare,
-        id_utente,
+        Number(idUtente),
         tipo_vegetazione,
-        id_cliente
+        idClienteFinale
       ]
     );
 
@@ -50,21 +57,21 @@ router.post('/', verificaToken, async (req, res) => {
 
 
 
-// GET /api/zone?id_utente=...&id_zona=...&superfice=... per fare richieste di tipo GET: leggere le zone dal database con filtri
+// GET /api/zone?id_cliente=...&id_zona=...&superficie_mq=...&tipo_vegetazione=... per fare richieste di tipo GET: leggere le zone dal database con filtri
 router.get('/', verificaToken, async (req, res) => {
-  const { id_utente, id_zona, superfice } = req.query;
+  const { id_cliente, id_zona, superficie_mq, tipo_vegetazione } = req.query;
 
   let sql = `
     SELECT 
-      z.id_zona, z.nome_zona, z.descrizione, z.tipo_vegetazione, z.id_utente
+      z.id_zona, z.nome_zona, z.descrizione, z.superficie_mq, z.esposizione_solare, z.tipo_vegetazione, z.id_utente
     FROM Zona z
     WHERE 1=1
   `;
   const params = [];
 
-  if (id_utente) {
-    sql += ' AND z.id_utente = ?';
-    params.push(Number(id_utente));
+  if (id_cliente) {
+    sql += ' AND z.id_cliente = ?';
+    params.push(Number(id_cliente));
   }
 
   if (id_zona) {
@@ -72,9 +79,14 @@ router.get('/', verificaToken, async (req, res) => {
     params.push(Number(id_zona));
   }
 
-  if (superfice) {
-    sql += ' AND z.superfice = ?';
-    params.push(Number(superfice));
+  if (superficie_mq) {
+    sql += ' AND z.superficie_mq = ?';
+    params.push(Number(superficie_mq));
+  }
+
+  if (tipo_vegetazione) {
+    sql += ' AND z.tipo_vegetazione = ?';
+    params.push(Number(tipo_vegetazione));
   }
 
   sql += ' ORDER BY z.id_zona ASC';
@@ -85,6 +97,40 @@ router.get('/', verificaToken, async (req, res) => {
   } catch (err) {
     console.error('Errore GET /api/zone:', err.code, err.sqlMessage || err.message);
     res.status(500).json({ errore: 'Errore durante la lettura dal database' });
+  }
+});
+
+
+
+// DELETE /api/zone?id_zona=... per eliminare una zona dal database 
+router.delete('/:id/delete', verificaToken, async (req, res) => {
+  const { id } = req.params;
+  const idZona=Number(id); // Converti l'id in numero
+
+  // L'id dell'utente arriva dal JWT decodificato dal middleware
+  const idUtente = req.utente?.id_utente;
+
+  if (!id) {
+    return res.status(400).json({ errore: 'ID task non valido' });
+  }
+
+  try {
+    // Query di eliminazione dell'intervento dal database
+    const [risultato] = await db.query(
+      `DELETE FROM Zona 
+        WHERE id_zona = ?`,
+      [
+        idZona
+      ]
+    );
+
+    res.status(200).json({
+      messaggio: 'Zona eliminato con successo',
+      id_zona: idZona
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ errore: 'Errore durante l’eliminazione della zona. ' });
   }
 });
 

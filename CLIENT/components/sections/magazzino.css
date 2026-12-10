@@ -1,3 +1,10 @@
+#magazzino{
+  width: 80%;
+  margin: auto;
+  text-align: left;
+  color: #000000;
+}
+
 .contenitore {
   display: flex;
   justify-content: space-between; /* Spinge il blocco testi a sinistra e il bottone a destra */
