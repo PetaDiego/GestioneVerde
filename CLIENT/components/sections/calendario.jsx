@@ -97,10 +97,6 @@ export default function Calendario({ utente, onLogout }) {
         <span className="legenda-elemento">
           <span className="cerchio legenda-regolare" /> Regolare (&gt; 2 gg)
         </span>
-
-        <span className="legenda-elemento">
-          <span className="cerchio legenda-completato" /> Completato
-        </span>
       </div>
 
       <div className="cal-wrapper">
