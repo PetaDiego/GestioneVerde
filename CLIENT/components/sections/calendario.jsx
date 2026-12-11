@@ -6,6 +6,28 @@ import 'react-calendar/dist/Calendar.css';
 import './calendario.css';
 import InsertIntervento from './insertModule/insertNuovoIntervento.jsx'
 
+function getScadenzaTask(task) {
+  if (!task.data_programmata) return 'task-regolare';
+
+  const oggi = new Date();
+  oggi.setHours(0, 0, 0, 0);
+
+  const raw = String(task.data_programmata).slice(0, 10);
+  const [anno, mese, giorno] = raw.split('-').map(Number);
+  const dataTask =
+    anno && mese && giorno
+      ? new Date(anno, mese - 1, giorno)
+      : new Date(task.data_programmata);
+
+  if (Number.isNaN(dataTask.getTime())) return 'task-regolare';
+  dataTask.setHours(0, 0, 0, 0);
+
+  const diffGiorni = Math.round((dataTask - oggi) / (1000 * 60 * 60 * 24));
+
+  if (diffGiorni < 0) return 'task-scaduto';
+  if (diffGiorni <= 2) return 'task-in-scadenza';
+  return 'task-regolare';
+}
 
 export default function Calendario({ utente, onLogout }) {
   const [dataSelezionata, setDataSelezionata] = useState(new Date());
@@ -94,16 +116,22 @@ export default function Calendario({ utente, onLogout }) {
             const giorno = String(date.getDate()).padStart(2, '0');
             const giornoCal = `${anno}-${mese}-${giorno}`;
 
-            const taskDelGiorno = interventi.filter(
-              (task) => String(task.data_programmata || '').slice(0, 10) === giornoCal
-            );
+            const taskDelGiorno = interventi.filter((task) => {
+              const stato = String(task.stato || '').trim().toLowerCase();
+              if (stato === 'completato') return false;
+
+              return String(task.data_programmata || '').slice(0, 10) === giornoCal;
+            });
 
             if (taskDelGiorno.length === 0) return null;
 
             return (
               <div className="cal-task-lista">
                 {taskDelGiorno.map((task) => (
-                  <div key={task.id_task ?? task.id} className="cal-task-item">
+                  <div
+                    key={task.id_task ?? task.id}
+                    className={`cal-task-item ${getScadenzaTask(task)}`}
+                  >
                     {task.titolo}
                   </div>
                 ))}
