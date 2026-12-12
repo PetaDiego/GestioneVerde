@@ -212,3 +212,49 @@
     font-size: 90%;
     cursor: pointer;
 }
+.container-filtri{
+    margin-top: 1%;
+    border-radius: 20px;
+    background-color: white;
+    padding: 1%;
+    margin-bottom: 1%;
+}
+.filtro{
+    font-size: 90%;
+    font-weight: bold;
+    color: gray;
+    margin-left: 1%;
+    margin-bottom: 1%;
+}
+.input-select{
+    margin-left: 1%;
+    background-color: transparent;
+    color: gray;
+    border-radius: 10px;
+    width: 20%;
+    padding: 0.5%;
+}
+.input-text{
+    background-color: transparent;
+    margin-left: 1%;
+    background-color: transparent;
+    color: gray;
+    border-radius: 10px;
+    width: 20%;
+    padding: 0.5%;
+    border: 1px solid gray;
+}
+.btn-filtra{
+    text-align: center;
+    margin-right: 0;
+    margin-left: 27%;
+    background-color: transparent;
+    color: gray;
+    border-radius: 10px;
+    border: 1px solid gray;
+    width: 7%;
+    cursor: pointer;
+}
+.btn-filtra:hover{
+    background-color: #000000;
+}

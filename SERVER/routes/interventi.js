@@ -68,8 +68,13 @@ router.post('/', verificaToken, async (req, res) => {
 
 // GET /api/interventi?stato=...&id_zona=...&data=... per fare richieste di tipo GET: leggere gli interventi dal database con filtri
 router.get('/', verificaToken, async (req, res) => {
-  const { stato, id_zona, data } = req.query;
+  const { stato, id_zona, data, tipoIntervento} = req.query;
+  const idUtente = req.utente.id_utente;
 
+  if (!idUtente) {
+    return res.status(401).json({ errore: 'Utente non autenticato' });
+  }
+  //console.log(idUtente);
   let sql = `
     SELECT 
       t.id_task,
@@ -88,9 +93,11 @@ router.get('/', verificaToken, async (req, res) => {
     LEFT JOIN Zona z ON t.id_zona = z.id_zona
     LEFT JOIN Necessita n ON n.id_task=t.id_task
     LEFT JOIN Attrezzo a ON a.id_attrezzo=n.id_attrezzo
-    WHERE 1=1
+    WHERE z.id_utente=?
   `;
-  const params = [];
+  const params = [Number(idUtente)];
+
+  
 
   if (stato) {
     sql += ' AND t.stato = ?';
@@ -106,6 +113,12 @@ router.get('/', verificaToken, async (req, res) => {
     sql += ' AND t.data_programmata = ?';
     params.push(data);
   }
+  if (tipoIntervento) {
+    sql += ' AND t.categoria LIKE ?';
+    params.push(`%${tipoIntervento.trim()}%`); //trim rimuove spazi finali e iniziali alla stringa
+  }
+  //console.log('Query ricevuta:', req.query);
+  //console.log('SQL:', sql, 'Params:', params);
 
   sql += ' GROUP BY t.id_task ORDER BY t.data_programmata ASC, t.id_task DESC';
 

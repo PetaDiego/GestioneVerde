@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import AuthPage from './pages/AuthPage';
 import Dashboard from './pages/Dashboard';
 import './App.css';

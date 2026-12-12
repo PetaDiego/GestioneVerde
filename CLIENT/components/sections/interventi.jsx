@@ -6,6 +6,17 @@ import InsertIntervento from './insertModule/insertNuovoIntervento.jsx'
 
 export default function SezioneInterventi({ utente, onLogout }) {
 
+    //Se utente non è autenticato rimando subito al auth page
+    //const token = localStorage.getItem('token');
+    //if (!token) {
+        //window.dispatchEvent(new Event('auth:scaduto'));
+        //return;
+    //}
+
+    //Variabili usate nei filtri
+    const [tipoIntervento, setTipoIntervento]=useState('');
+    const [id_zona, setId_zona]=useState('');
+
     const [modalAperta, setModalAperta] = useState(false);
 
     const [interventi, setInterventi] = useState([]);
@@ -19,6 +30,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
         if (filtri.stato) params.append('stato', filtri.stato);
         if (filtri.id_zona) params.append('id_zona', filtri.id_zona);
         if (filtri.data) params.append('data', filtri.data);
+        if (filtri.tipoIntervento) params.append('tipoIntervento', filtri.tipoIntervento);
 
         const queryString = params.toString();
         const url = `http://localhost:3000/api/interventi${queryString ? `?${queryString}` : ''}`;
@@ -47,6 +59,48 @@ export default function SezioneInterventi({ utente, onLogout }) {
     useEffect(() => {
         caricaInterventi();
     }, [caricaInterventi]);
+
+    const [zone, setZone] = useState([]);
+    const [erroreZone, setErroreZone] = useState('');
+
+    const caricaZone = useCallback(async (filtri = {}) => {
+        setErroreZone('');
+        const token = localStorage.getItem('token');
+    
+        const params = new URLSearchParams();
+        if (filtri.id_utente) params.append('id_utente', filtri.id_utente);
+        if (filtri.id_zona) params.append('id_zona', filtri.id_zona);
+        if (filtri.superfice) params.append('superfice', filtri.superfice);
+    
+        const queryString = params.toString();
+        const url = `http://localhost:3000/api/zone${queryString ? `?${queryString}` : ''}`;
+    
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+    
+            const data = await response.json();
+    
+            if (!response.ok) {
+                setErroreZone(data.errore || 'Errore nel caricamento delle zone');
+                return;
+            }
+    
+            setZone(data);
+        } catch (err) {
+            console.error('Errore di rete:', err);
+            setErroreZone('Impossibile contattare il server');
+        }
+    }, []);
+    
+    useEffect(() => {
+        caricaZone();
+    }, [caricaZone]);
+
 
     function completaTask(id_task) {
         
@@ -155,7 +209,35 @@ export default function SezioneInterventi({ utente, onLogout }) {
             </div>
 
             {errore && <p className="errore">{errore}</p>}
-            
+
+            {/* Spazio dei filtri, per selezione filtri */}
+            <div className='container-filtri'>
+                <label className="filtro">
+                    Zona: 
+                    {zone.length === 0 && <p className="errore">Non hai zone registrate. Crea una zona!</p>}
+                    {erroreZone && <p className="errore">{erroreZone}</p>}
+                    <select className="input-select" value={id_zona} onChange={(e) => setId_zona(e.target.value)} >
+                        <option value="">-- Seleziona una delle tue zone --</option>
+                        {zone.map((zona) => (
+                            <option key={zona.id_zona} value={zona.id_zona}>
+                                {zona.nome_zona}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+
+                <label className="filtro">
+                    Tipologia intervento:
+                    <input type='text' placeholder="Taglio / Potatura / ..." className="input-text" value={tipoIntervento} onChange={(e) => setTipoIntervento(e.target.value)}></input>
+                </label>
+
+                <button type='button' className="btn-filtra" onClick={() => caricaInterventi({ id_zona, tipoIntervento })}>FILTRA</button>
+                
+
+            </div>
+
+
+
             <div className="cardContainer">
                 <div className="card" id="scaduti">
                     <div className="cardHeader">   

@@ -40,6 +40,7 @@ router.post('/', verificaToken, async (req, res) => {
 // GET /api/magazzino?stato=...&id_utente=... per fare richieste di tipo GET: leggere gli attrezzi dal database con filtri
 router.get('/', verificaToken, async (req, res) => {
   const { stato, id_utente } = req.query;
+  const idUtente=req.utente.id_utente;
 
   let sql = `
     SELECT 
@@ -49,9 +50,9 @@ router.get('/', verificaToken, async (req, res) => {
       a.note,
       a.id_utente
     FROM Attrezzo a
-    WHERE 1=1
+    WHERE a.id_utente=?
   `;
-  const params = [];
+  const params = [Number(idUtente)];
 
   if (stato) {
     sql += ' AND a.stato = ?';

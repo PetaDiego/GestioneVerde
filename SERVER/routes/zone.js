@@ -60,14 +60,14 @@ router.post('/', verificaToken, async (req, res) => {
 // GET /api/zone?id_cliente=...&id_zona=...&superficie_mq=...&tipo_vegetazione=... per fare richieste di tipo GET: leggere le zone dal database con filtri
 router.get('/', verificaToken, async (req, res) => {
   const { id_cliente, id_zona, superficie_mq, tipo_vegetazione } = req.query;
-
+  const idUtente=req.utente.id_utente;
   let sql = `
     SELECT 
       z.id_zona, z.nome_zona, z.descrizione, z.superficie_mq, z.esposizione_solare, z.tipo_vegetazione, z.id_utente
     FROM Zona z
-    WHERE 1=1
+    WHERE z.id_utente=?
   `;
-  const params = [];
+  const params = [Number(idUtente)];
 
   if (id_cliente) {
     sql += ' AND z.id_cliente = ?';
