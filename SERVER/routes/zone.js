@@ -13,15 +13,16 @@ router.post('/', verificaToken, async (req, res) => {
     esposizione_solare,
     id_utente,
     tipo_vegetazione,
-    idCliente
+    id_cliente
   } = req.body;
 
-  const idUtente = req.utente?.id_utente ?? req.utente?.id;
+  const idUtente = req.utente.id_utente;
   const idClienteFinale =
-      idCliente === '' || idCliente === undefined || idCliente === null
+      id_cliente === '' || id_cliente === undefined || id_cliente === null
         ? null
-        : Number(idCliente);
+        : Number(id_cliente);
 
+  
   //console.log(idUtente);
   if (!idUtente || !nome) {
     return res.status(400).json({ errore: 'id dell utente che inserisce e nome della zona obbligatori' });
@@ -59,11 +60,11 @@ router.post('/', verificaToken, async (req, res) => {
 
 // GET /api/zone?id_cliente=...&id_zona=...&superficie_mq=...&tipo_vegetazione=... per fare richieste di tipo GET: leggere le zone dal database con filtri
 router.get('/', verificaToken, async (req, res) => {
-  const { id_cliente, id_zona, superficie_mq, tipo_vegetazione } = req.query;
+  const { id_zona, superficie_mq, id_cliente } = req.query;
   const idUtente=req.utente.id_utente;
   let sql = `
     SELECT 
-      z.id_zona, z.nome_zona, z.descrizione, z.superficie_mq, z.esposizione_solare, z.tipo_vegetazione, z.id_utente
+      z.id_zona, z.nome_zona, z.descrizione, z.superficie_mq, z.esposizione_solare, z.tipo_vegetazione, z.id_utente, z.id_cliente
     FROM Zona z
     WHERE z.id_utente=?
   `;
@@ -82,11 +83,6 @@ router.get('/', verificaToken, async (req, res) => {
   if (superficie_mq) {
     sql += ' AND z.superficie_mq = ?';
     params.push(Number(superficie_mq));
-  }
-
-  if (tipo_vegetazione) {
-    sql += ' AND z.tipo_vegetazione = ?';
-    params.push(Number(tipo_vegetazione));
   }
 
   sql += ' ORDER BY z.id_zona ASC';

@@ -1,16 +1,59 @@
-import { useState } from 'react';
+import { useState, useCallback, useEffect} from 'react';
 import './insertStyle.css';
 
-export default function InsertZona({ isOpen, onClose, ruolo, onSuccess }) {
-  const isProfessionista= ruolo=="Professionista" ? true : false;
+export default function InsertZona({ isOpen, onClose, utente, onSuccess }) {
+  
 
   const [nome, setNome] = useState('');
   const [tipologiaVegetazione, setTipologiaVegetazione] = useState('');
   const [superficieMq, setSuperficieMq] = useState('');
   const [esposizioneSolare, setEsposizioneSolare] = useState('Pieno Sole');
   const [descrizione, setDescrizione] = useState('');
-  const [idCliente, setIdCliente] = useState('');
+  const [id_cliente, setIdCliente] = useState('');
   const [id_utente, setIdUtente] = useState ('');
+
+  //Caricamento dei clienti da mostrare all'utente
+  const [clienti, setClienti]=useState([]);
+  const [erroreClienti, setErroreClienti] = useState('');
+
+  const caricaClienti = useCallback(async (filtri = {}) => {
+      const token = localStorage.getItem('token');
+  
+      const params = new URLSearchParams();
+      if (filtri.id_cliente) params.append('id_cliente', filtri.id_cliente);
+      if (filtri.nome_cliente) params.append('nome_cliente', filtri.nome_cliente);
+      if (filtri.cognome_cliente) params.append('cognome_cliente', filtri.cognome_cliente);
+      
+      const queryString = params.toString();
+      const url = `http://localhost:3000/api/cliente${queryString ? `?${queryString}` : ''}`;
+  
+      try {
+      const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+          Authorization: `Bearer ${token}`
+          }
+      });
+  
+      const data = await response.json();
+  
+      if (!response.ok) {
+          setErroreClienti(data.errore || 'Errore nel caricamento degli interventi');
+          return;
+      }
+
+      setClienti(data);
+
+      } catch (err) {
+          console.error('Errore di rete:', err);
+          setErroreClienti('Impossibile contattare il server');
+      }
+      }, 
+  []);
+
+  useEffect(() => {
+      caricaClienti();
+  }, [caricaClienti]);
 
   if (!isOpen) return null;
 
@@ -34,7 +77,7 @@ export default function InsertZona({ isOpen, onClose, ruolo, onSuccess }) {
           esposizione_solare: esposizioneSolare,
           id_utente,
           tipo_vegetazione: tipologiaVegetazione,
-          idCliente: idCliente === '' ? null : Number(idCliente)
+          id_cliente
         }),
       });
 
@@ -61,6 +104,10 @@ export default function InsertZona({ isOpen, onClose, ruolo, onSuccess }) {
       console.error('Errore di rete:', err);
     }
   };
+
+
+  
+
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -124,20 +171,20 @@ export default function InsertZona({ isOpen, onClose, ruolo, onSuccess }) {
             </label>
           </div>
 
-          {isProfessionista==true && (
-              <label className="campo">
-                Cliente:
-              <select
-                className="input"
-                value={esposizioneSolare}
-                onChange={(e) => setEsposizioneSolare(e.target.value)}
-              >
-                <option value="Pieno Sole">☀️ Pieno Sole</option>
-                <option value="Mezz'ombra">⛅ Mezz&apos;ombra</option>
-                <option value="Ombra">🌳 Ombra</option>
-              </select>
+          {utente.ruolo==="Professionista" && 
+            <label className="campo">
+                Cliente 
+                {clienti.length === 0 && <p className="sottotitolo">Non hai clienti registrati.</p>}
+                {erroreClienti && <p className="errore">{erroreClienti}</p>}
+                <select className="input" value={id_cliente} onChange={(e) => {setIdCliente(e.target.value);}}>
+                    <option value="">-- Seleziona uno dei tuoi clienti --</option>
+                    {clienti.map((cliente) => (
+                        <option key={cliente.id_cliente} value={cliente.id_cliente}>
+                            {cliente.nome_cliente} {cliente.cognome_cliente}
+                        </option>
+                    ))}
+                </select>
             </label>
-            )
           }
 
           <label className="campo">

@@ -16,7 +16,7 @@ router.post('/', verificaToken, async (req, res) => {
     data_raccolta_prevista,
     id_zona,
     id_attrezzo,
-    idsAttrezzi= []
+    idsAttrezzi= [],
   } = req.body;
 
 

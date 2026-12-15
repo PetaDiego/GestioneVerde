@@ -171,6 +171,7 @@ export default function SezioneCLienti({ utente, onLogout }) {
         onSuccess={() => {
           caricaClienti();
         }}
+        utente={utente}
       />
 
 

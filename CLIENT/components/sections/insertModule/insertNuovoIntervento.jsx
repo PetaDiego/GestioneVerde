@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback} from 'react';
 import './insertStyle.css'
 
 
-export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
+export default function InsertIntervento({ isOpen, onClose, onSuccess, utente}) {
 
     const [titolo, setTitolo] = useState('');
     const [id_zona, setZonaId] = useState('');
@@ -11,7 +11,50 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
     const [data_programmata, setDataProgrammata] = useState('');
     const [periodicita, setPeriodicita] = useState(0);
     const [descrizione, setDescrizione] = useState('');
+    const [id_cliente, setIdCliente] = useState('');
 
+    //Caricamento dei clienti per visualizzazione utente
+    const [clienti, setClienti]=useState([]);
+    const [erroreClienti, setErroreClienti] = useState('');
+
+    const caricaClienti = useCallback(async (filtri = {}) => {
+        const token = localStorage.getItem('token');
+    
+        const params = new URLSearchParams();
+        if (filtri.id_cliente) params.append('id_cliente', filtri.id_cliente);
+        if (filtri.nome_cliente) params.append('nome_cliente', filtri.nome_cliente);
+        if (filtri.cognome_cliente) params.append('cognome_cliente', filtri.cognome_cliente);
+        
+        const queryString = params.toString();
+        const url = `http://localhost:3000/api/cliente${queryString ? `?${queryString}` : ''}`;
+    
+        try {
+        const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+            Authorization: `Bearer ${token}`
+            }
+        });
+    
+        const data = await response.json();
+    
+        if (!response.ok) {
+            setErroreClienti(data.errore || 'Errore nel caricamento degli interventi');
+            return;
+        }
+
+        setClienti(data);
+
+        } catch (err) {
+            console.error('Errore di rete:', err);
+            setErroreClienti('Impossibile contattare il server');
+        }
+        }, 
+    []);
+
+    useEffect(() => {
+        caricaClienti();
+    }, [caricaClienti]);
 
     //Va messo prima del reuturn, null nell' if(!isOpen) return null; ) altrimenti non funziona
     //Funzione per prelevare le zone e gli attrezzi da database e popolare i select
@@ -23,9 +66,9 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
         const token = localStorage.getItem('token');
     
         const params = new URLSearchParams();
-        if (filtri.id_utente) params.append('id_utente', filtri.id_utente);
         if (filtri.id_zona) params.append('id_zona', filtri.id_zona);
         if (filtri.superfice) params.append('superfice', filtri.superfice);
+        if (filtri.id_cliente) params.append('id_cliente', filtri.id_cliente);
     
         const queryString = params.toString();
         const url = `http://localhost:3000/api/zone${queryString ? `?${queryString}` : ''}`;
@@ -53,8 +96,18 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
     }, []);
     
     useEffect(() => {
-        caricaZone();
-    }, [caricaZone]);
+        if (utente.ruolo === 'Professionista') {
+            if (id_cliente) {
+                caricaZone({ id_cliente });
+            } else {
+            // Se il professionista non ha selezionato un cliente, svuota le zone finché non sceglie
+                setZone([]);
+            }
+        } else {
+            // Utente non professionista: carica le proprie zone senza filtro cliente
+            caricaZone();
+        }
+    }, [id_cliente, utente?.ruolo, caricaZone]);
 
 
     //Recupero degli attrezzi dal database per popolare il select degli attrezzi
@@ -147,7 +200,7 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                 giorni_maturazione: null,
                 data_raccolta_prevista: null,
                 id_zona: Number(id_zona),
-                idsAttrezzi
+                idsAttrezzi,
             })
             });
 
@@ -192,9 +245,25 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                         />
                     </label>
 
+                    {utente.ruolo==="Professionista" && 
+                        <label className="campo">
+                            Cliente 
+                            {clienti.length === 0 && <p className="sottotitolo">Non hai clienti registrati.</p>}
+                            {erroreClienti && <p className="errore">{erroreClienti}</p>}
+                            <select className="input" value={id_cliente} onChange={(e) => {setIdCliente(e.target.value), setZonaId('');}}>
+                                <option value="">-- Seleziona uno dei tuoi clienti --</option>
+                                {clienti.map((cliente) => (
+                                    <option key={cliente.id_cliente} value={cliente.id_cliente}>
+                                        {cliente.nome_cliente} {cliente.cognome_cliente}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    }
+
                     <label className="campo">
                         Zona Verde Associata 
-                        {zone.length === 0 && <p className="errore">Non hai zone registrate. Crea una zona prima di programmare un intervento.</p>}
+                        {zone.length === 0 && <p className="sottotitolo">Seleziona prima un cliente</p>}
                         {erroreZone && <p className="errore">{erroreZone}</p>}
                         <select className="input" value={id_zona} onChange={(e) => setZonaId(e.target.value)} required>
                             <option value="">-- Seleziona una delle tue zone --</option>
@@ -281,7 +350,6 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                         onChange={(e) => setDescrizione(e.target.value)}
                         />
                     </label>
-
 
                     <div className="modal-actions">
                         <button className="cancel-button" type="button" onClick={onClose}>

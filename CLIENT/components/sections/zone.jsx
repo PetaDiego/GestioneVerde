@@ -14,10 +14,10 @@ export default function SezioneZone({ utente, onLogout }) {
     const token = localStorage.getItem('token');
   
     const params = new URLSearchParams();
-    if (filtri.id_cliente) params.append('id_cliente', filtri.id_cliente);
+    
     if (filtri.id_zona) params.append('id_zona', filtri.id_zona);
     if (filtri.superficie_mq) params.append('superficie_mq', filtri.data);
-    if (filtri.tipo_vegetazione) params.append('tipo_vegetazione', filtri.tipo_vegetazione);
+    if (filtri.id_cliente) params.append('id_cliente', filtri.id_cliente);
     
     const queryString = params.toString();
     const url = `http://localhost:3000/api/zone${queryString ? `?${queryString}` : ''}`;
@@ -33,7 +33,7 @@ export default function SezioneZone({ utente, onLogout }) {
       const data = await response.json();
   
       if (!response.ok) {
-        setErrore(data.errore || 'Errore nel caricamento degli interventi');
+        setErrore(data.errore || 'Errore nel caricamento delle zone');
         return;
       }
 
@@ -125,6 +125,13 @@ export default function SezioneZone({ utente, onLogout }) {
                 <span>☀️</span>
                 <span>Esposizione solare: {esposizione_solare}</span>
               </div>
+
+              {id_cliente && 
+                <div className="zona-tipo-vegetazione">
+                  <span>🚶‍♂️</span>
+                  <span>Cliente: {id_cliente}</span>
+                </div>
+              }
         
               {/* Box note mostrato solo se sono state inserite delle note */}
               <div className="zona-descrizione-box">
@@ -162,7 +169,7 @@ export default function SezioneZone({ utente, onLogout }) {
       <InsertZona
         isOpen={modalApertaZona}
         onClose={() => setModalApertaZona(false)}
-        ruolo={utente.ruolo}
+        utente={utente}
         onSuccess={() => {
           caricaZone();
         }}
@@ -174,6 +181,7 @@ export default function SezioneZone({ utente, onLogout }) {
         onSuccess={() => {
           caricaZone();
         }}
+        utente={utente}
       />
 
 

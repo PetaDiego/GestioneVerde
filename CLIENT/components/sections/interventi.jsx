@@ -205,6 +205,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
                     onSuccess={(data) => {
                         caricaInterventi(); // Ricarica gli interventi dopo l'inserimento
                     }}
+                    utente={utente}
                 />
             </div>
 
