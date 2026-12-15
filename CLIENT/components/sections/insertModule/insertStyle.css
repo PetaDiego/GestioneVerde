@@ -50,13 +50,29 @@
 }
 
 .input{
-    padding: 10px 12px;
-    border: 1px solid #d0d5dd;
-    border-radius: 8px;
-    font-family: inherit;
-    background-color: transparent;
-    color: rgb(115, 115, 115);
+  padding: 10px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  font-family: inherit;
+  background-color: transparent;
+  color: rgb(115, 115, 115);
 }
+
+.input-small{
+  padding: 10px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  font-family: inherit;
+  background-color: transparent;
+  color: rgb(115, 115, 115);
+}
+.civico-cap-row{
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+
 /* Serve per fare vedere l'icona del calendario nel campo data su tutti i browser */
 input[type="date"]::-webkit-calendar-picker-indicator {
   filter: brightness(0) saturate(100%);

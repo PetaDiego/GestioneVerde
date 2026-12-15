@@ -8,6 +8,7 @@ const authRoutes = require('./routes/auth');
 const interventiRoutes = require('./routes/interventi');
 const attrezziRoutes = require('./routes/magazzino');
 const zoneRoutes = require('./routes/zone');
+const clienteRoutes = require('./routes/cliente');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,6 +27,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/interventi', interventiRoutes);
 app.use('/api/magazzino', attrezziRoutes);
 app.use('/api/zone', zoneRoutes);
+app.use('/api/cliente', clienteRoutes);
 
 
 // Rotta di verifica stato server

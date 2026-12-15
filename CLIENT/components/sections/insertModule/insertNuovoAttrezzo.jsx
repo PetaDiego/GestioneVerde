@@ -1,6 +1,6 @@
 import { useState } from 'react'; 
 // crea memoria del componente, per salvare i dati dell'utente e lo stato della pagina (login/registrazione)
-import './insertIntervento.css'
+import './insertStyle.css'
 
 
 export default function InsertAttrezzo({ isOpen, onClose, onSuccess }) {

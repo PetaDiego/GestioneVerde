@@ -3,7 +3,7 @@ import './interventi.css';
 import './orto.css';
 import InsertOrto from './insertModule/insertNuovoOrto.jsx';
 
-export default function Zone({ utente, onLogout }) {
+export default function sezioneOrto({ utente, onLogout }) {
   const [modalAperta, setModalAperta] = useState(false);
 
   return (

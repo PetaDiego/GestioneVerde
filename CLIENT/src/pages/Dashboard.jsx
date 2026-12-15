@@ -8,6 +8,7 @@ import SezioneCalendario from '../../components/sections/calendario';
 import SezioneOrto from '../../components/sections/orto';
 import SezioneZone from '../../components/sections/zone';
 import SezioneMagazzino from '../../components/sections/magazzino';
+import SezioneClienti from '../../components/sections/clienti';
 
 export default function Dashboard({ utente, onLogout }) {
   const [sezioneAttiva, setSezioneAttiva] = useState('interventi');
@@ -16,6 +17,7 @@ export default function Dashboard({ utente, onLogout }) {
     <div id="dashboard">
       <Navbar utente={utente} onLogout={onLogout} />
       <NavbarSection sezioneAttiva={sezioneAttiva}
+        utente={utente}
         onSelezionaSezione={setSezioneAttiva}
       />
 
@@ -25,6 +27,7 @@ export default function Dashboard({ utente, onLogout }) {
         {sezioneAttiva === 'orto' && <SezioneOrto utente={utente} />} 
         {sezioneAttiva === 'magazzino' && <SezioneMagazzino utente={utente} />} 
         {sezioneAttiva === 'zone' && <SezioneZone utente={utente} />} 
+        {utente.ruolo==="Professionista" && sezioneAttiva === 'clienti' && <SezioneClienti utente={utente} />}
       </main>
 
     </div>

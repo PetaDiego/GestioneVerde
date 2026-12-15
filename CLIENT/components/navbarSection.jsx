@@ -7,7 +7,7 @@ import './navbarSection.css';
 
 
 //I nomi dei componenti devono iniziare con la lettera maiuscola, altrimenti non vengono riconosciuti come componenti React.
-function NavbarSection({sezioneAttiva, onSelezionaSezione}) {
+function NavbarSection({sezioneAttiva, utente, onSelezionaSezione}) {
 
   return (
     <>
@@ -29,6 +29,11 @@ function NavbarSection({sezioneAttiva, onSelezionaSezione}) {
 
             <button type="button" className={`sezione ${sezioneAttiva === 'orto' ? 'sezione--active' : ''}`}
             onClick={() => onSelezionaSezione('orto')}>🌽 Modulo Orto</button>
+
+            {utente.ruolo==="Professionista" && 
+              <button type="button" className={`sezione ${sezioneAttiva === 'clienti' ? 'sezione--active' : ''}`}
+              onClick={() => onSelezionaSezione('clienti')}>🚶‍♂️ Gestione Clienti</button>
+            }
 
           </Nav>
         </Container>

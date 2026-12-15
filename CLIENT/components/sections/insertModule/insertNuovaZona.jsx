@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import './insertIntervento.css';
+import './insertStyle.css';
 
-export default function InsertZona({ isOpen, onClose, onSuccess }) {
+export default function InsertZona({ isOpen, onClose, ruolo, onSuccess }) {
+  const isProfessionista= ruolo=="Professionista" ? true : false;
+
   const [nome, setNome] = useState('');
   const [tipologiaVegetazione, setTipologiaVegetazione] = useState('');
   const [superficieMq, setSuperficieMq] = useState('');
@@ -121,6 +123,22 @@ export default function InsertZona({ isOpen, onClose, onSuccess }) {
               </select>
             </label>
           </div>
+
+          {isProfessionista==true && (
+              <label className="campo">
+                Cliente:
+              <select
+                className="input"
+                value={esposizioneSolare}
+                onChange={(e) => setEsposizioneSolare(e.target.value)}
+              >
+                <option value="Pieno Sole">☀️ Pieno Sole</option>
+                <option value="Mezz'ombra">⛅ Mezz&apos;ombra</option>
+                <option value="Ombra">🌳 Ombra</option>
+              </select>
+            </label>
+            )
+          }
 
           <label className="campo">
             Note Aggiuntive

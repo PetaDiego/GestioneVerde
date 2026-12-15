@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback} from 'react'; 
 // crea memoria del componente, per salvare i dati dell'utente e lo stato della pagina (login/registrazione)
-import './insertIntervento.css'
+import './insertStyle.css'
 
 
 export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
@@ -238,7 +238,7 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
 
                     <label className="campo">
                         Attrezzo Necessario (Opzionale)
-                        {attrezzi.length === 0 && <p className="errore">Non hai attrezzi registrati. Crea un attrezzo prima di programmare un intervento.</p>}
+                        {attrezzi.length === 0 && <p className="sottotitolo">Non hai attrezzi registrati. </p>}
                         {erroreAttrezzi && <p className="errore">{erroreAttrezzi}</p>}
                         <div className='checkbox-grid'>
                         {attrezzi.map((attrezzo) => {
@@ -281,6 +281,7 @@ export default function InsertIntervento({ isOpen, onClose, onSuccess }) {
                         onChange={(e) => setDescrizione(e.target.value)}
                         />
                     </label>
+
 
                     <div className="modal-actions">
                         <button className="cancel-button" type="button" onClick={onClose}>

@@ -214,7 +214,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
             <div className='container-filtri'>
                 <label className="filtro">
                     Zona: 
-                    {zone.length === 0 && <p className="errore">Non hai zone registrate. Crea una zona!</p>}
+                    {/*zone.length === 0 && <p className="errore">Non hai zone registrate. Crea una zona!</p>*/}
                     {erroreZone && <p className="errore">{erroreZone}</p>}
                     <select className="input-select" value={id_zona} onChange={(e) => setId_zona(e.target.value)} >
                         <option value="">-- Seleziona una delle tue zone --</option>
@@ -267,6 +267,9 @@ export default function SezioneInterventi({ utente, onLogout }) {
                                 <p className="paraTask">🔁 Ripetizione: <b>{item.periodicita} giorni</b></p>
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
                                 <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
+                                {utente.ruolo==="Professionista" && (
+                                    <p className="paraTask">🛠️ CLiente: <b>{item.id_cliente}</b></p>
+                                ) }
                                 <p className="paraScadenza">⚠️ Scaduto da: <b>{ GiorniScadenza(item.data_programmata) * -1 } giorni</b></p>
                                 <hr className="hrTask"></hr>
                                 <button className="completeTask" type="button" onClick={() => completaTask(item.id_task)}><b>✅ FATTO</b></button>

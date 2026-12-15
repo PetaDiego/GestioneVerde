@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import './magazzino.css';
 import InsertAttrezzo from './insertModule/insertNuovoAttrezzo.jsx';
 
-export default function Magazzino({ utente, onLogout }) {
+export default function SezioneMagazzino({ utente, onLogout }) {
   const [modalAperta, setModalAperta] = useState(false);
 
   const [attrezzi, setAttrezzi] = useState([]);

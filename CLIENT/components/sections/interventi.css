@@ -246,15 +246,18 @@
 }
 .btn-filtra{
     text-align: center;
+    font-weight: bold;
     margin-right: 0;
     margin-left: 27%;
     background-color: transparent;
     color: gray;
     border-radius: 10px;
-    border: 1px solid gray;
+    border: 2px solid gray;
     width: 7%;
     cursor: pointer;
 }
 .btn-filtra:hover{
-    background-color: #000000;
+    background-color: #137117;
+    color: #ffffff;
+    border: 2px solid #137117;
 }

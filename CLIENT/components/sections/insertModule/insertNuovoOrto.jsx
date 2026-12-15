@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import './insertIntervento.css';
+import './insertStyle.css';
 
 export default function InsertOrto({ isOpen, onClose, onSuccess }) {
   const [varieta, setVarieta] = useState('');

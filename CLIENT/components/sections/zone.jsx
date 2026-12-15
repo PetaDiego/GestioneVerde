@@ -3,7 +3,7 @@ import './zone.css';
 import InsertZona from './insertModule/insertNuovaZona.jsx';
 import InsertIntervento from './insertModule/insertNuovoIntervento.jsx';
 
-export default function Zone({ utente, onLogout }) {
+export default function SezioneZone({ utente, onLogout }) {
   const [modalApertaZona, setModalApertaZona] = useState(false);
   const [modalApertaIntervento, setModalApertaIntervento] = useState(false);
   const [zone, setZone]=useState([]);
@@ -103,6 +103,7 @@ export default function Zone({ utente, onLogout }) {
           const tipo_vegetazione = zona.tipo_vegetazione;
           const superficie_mq = zona.superficie_mq;
           const esposizione_solare=zona.esposizione_solare;
+          const id_cliente=zona.id_cliente;
 
           return (
             <article key={id} className="zona-riquadro">
@@ -161,6 +162,7 @@ export default function Zone({ utente, onLogout }) {
       <InsertZona
         isOpen={modalApertaZona}
         onClose={() => setModalApertaZona(false)}
+        ruolo={utente.ruolo}
         onSuccess={() => {
           caricaZone();
         }}
