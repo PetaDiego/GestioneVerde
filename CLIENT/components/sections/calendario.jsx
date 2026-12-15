@@ -1,10 +1,11 @@
-import { useState, useCallback, useEffect } from 'react'; 
+import { useState, useCallback, useEffect } from 'react';
 // crea memoria del componente, per salvare i dati dell'utente e lo stato della pagina (login/registrazione)
 import Calendar from 'react-calendar';
 // Importa il  Calendario già pronto dalla libreria react-calendar
 import 'react-calendar/dist/Calendar.css';
 import './calendario.css';
-import InsertIntervento from './insertModule/insertNuovoIntervento.jsx'
+import './insertModule/insertStyle.css';
+import InsertIntervento from './insertModule/insertNuovoIntervento.jsx';
 
 function getScadenzaTask(task) {
   if (!task.data_programmata) return 'task-regolare';
@@ -34,6 +35,7 @@ export default function Calendario({ utente, onLogout }) {
   const [modalAperta, setModalAperta] = useState(false);
   const [interventi, setInterventi] = useState([]);
   const [errore, setErrore] = useState('');
+  const [dettagliTask, setDettagliTask] = useState(null);
 
   const caricaInterventi = useCallback(async () => {
     setErrore('');
@@ -69,7 +71,11 @@ export default function Calendario({ utente, onLogout }) {
     <div id="interventi">
       <div className="cal-top-bar">
         <h2 className="titolo">📅 Calendario</h2>
-        <button type="button" className="pianifica-bottone" onClick={() => setModalAperta(true)}>
+        <button
+          type="button"
+          className="pianifica-bottone"
+          onClick={() => setModalAperta(true)}
+        >
           + Pianifica Intervento
         </button>
 
@@ -82,6 +88,8 @@ export default function Calendario({ utente, onLogout }) {
           }}
         />
       </div>
+
+      {errore && <p className="errore">{errore}</p>}
 
       <div className="legenda">
         <span className="legenda-titolo">Legenda Scadenze:</span>
@@ -107,16 +115,12 @@ export default function Calendario({ utente, onLogout }) {
           tileContent={({ date, view }) => {
             if (view !== 'month') return null;
 
-            const anno = date.getFullYear();
-            const mese = String(date.getMonth() + 1).padStart(2, '0');
-            const giorno = String(date.getDate()).padStart(2, '0');
-            const giornoCal = `${anno}-${mese}-${giorno}`;
-
             const taskDelGiorno = interventi.filter((task) => {
               const stato = String(task.stato || '').trim().toLowerCase();
               if (stato === 'completato') return false;
 
-              return String(task.data_programmata || '').slice(0, 10) === giornoCal;
+              const d = new Date(task.data_programmata);
+              return d.toDateString() === date.toDateString();
             });
 
             if (taskDelGiorno.length === 0) return null;
@@ -126,16 +130,104 @@ export default function Calendario({ utente, onLogout }) {
                 {taskDelGiorno.map((task) => (
                   <div
                     key={task.id_task ?? task.id}
+                    role="button"
+                    tabIndex={0}
                     className={`cal-task-item ${getScadenzaTask(task)}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDettagliTask(task);
+                    }}
                   >
-                    {task.titolo}
+                    <span className="cal-task-titolo">{task.titolo}</span>
+                    <span className="cal-task-info" aria-hidden="true">
+                      ⓘ
+                    </span>
                   </div>
                 ))}
               </div>
             );
-          }}  
+          }}
         />
       </div>
+
+      {dettagliTask && (
+        <div className="modal-backdrop" onClick={() => setDettagliTask(null)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Dettagli Intervento</h2>
+              <button
+                type="button"
+                className="btn-close"
+                onClick={() => setDettagliTask(null)}
+              >
+                <b>❌</b>
+              </button>
+            </div>
+
+            <div className="cal-dettagli">
+              {dettagliTask.titolo && (
+                <p className="cal-dettaglio-titolo">
+                  <strong>Titolo intervento</strong>
+                  <span>{dettagliTask.titolo}</span>
+                </p>
+              )}
+
+              {(dettagliTask.nome_zona || dettagliTask.id_zona) && (
+                <p className="cal-dettaglio-titolo">
+                  <strong>🌳 Zona</strong>
+                  <span>{dettagliTask.nome_zona ?? dettagliTask.id_zona}</span>
+                </p>
+              )}
+
+              {dettagliTask.categoria && (
+                <p className="cal-dettaglio-titolo">
+                  <strong>🏷️ Categoria</strong>
+                  <span>{dettagliTask.categoria}</span>
+                </p>
+              )}
+
+              {dettagliTask.data_programmata && (
+                <p className="cal-dettaglio-titolo">
+                  <strong>📅 Data programmata</strong>
+                  <span>
+                    {new Date(dettagliTask.data_programmata).toLocaleDateString(
+                      'it-IT'
+                    )}
+                  </span>
+                </p>
+              )}
+
+              {Number(dettagliTask.periodicita) > 0 && (
+                <p className="cal-dettaglio-titolo">
+                  <strong>🔁 Ripetizione</strong>
+                  <span>{dettagliTask.periodicita} giorni</span>
+                </p>
+              )}
+
+              {dettagliTask.attrezzi && (
+                <p className="cal-dettaglio-titolo">
+                  <strong>🛠️ Attrezzi</strong>
+                  <span>{dettagliTask.attrezzi}</span>
+                </p>
+              )}
+
+              {utente?.ruolo === 'Professionista' && dettagliTask.id_cliente && (
+                <p className="cal-dettaglio-titolo">
+                  <strong>Cliente</strong>
+                  <span>{dettagliTask.id_cliente}</span>
+                </p>
+              )}
+
+              {dettagliTask.descrizione && (
+                <p className="cal-dettaglio-titolo">
+                  <strong>📕 Descrizione</strong>
+                  <span>{dettagliTask.descrizione}</span>
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

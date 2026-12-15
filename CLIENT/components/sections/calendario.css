@@ -56,11 +56,28 @@
   font-size: 0.76rem;
   font-weight: 600;
   color: #000000;
+  border-width: 1.5px;
+  border-style: solid;
+  display: grid;
+  grid-template-columns: 18px 1fr 18px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.cal-task-titolo {
+  grid-column: 2;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-width: 1.5px;
-  border-style: solid;
+}
+
+.cal-task-info {
+  grid-column: 3;
+  justify-self: end;
+  color: #6b7280;
+  font-size: 1rem;
+  line-height: 1;
 }
 
 .cal-wrapper .react-calendar__tile--active .cal-task-item,
@@ -156,4 +173,28 @@
 
 .pianifica-bottone:hover {
   background-color: #245338;
+}
+
+.cal-dettagli {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.cal-dettaglio-titolo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #000000;
+}
+
+.cal-dettaglio-titolo strong {
+  font-weight: 700;
+  color: #000000;
+}
+
+.cal-dettaglio-titolo span {
+  color: #374151;
 }
