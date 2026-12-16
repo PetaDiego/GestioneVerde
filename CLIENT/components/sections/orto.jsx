@@ -10,7 +10,7 @@ export default function sezioneOrto({ utente, onLogout }) {
     
     <div id="interventi">
 
-      <BoxMeteo lat={-20.1609} lon={57.5012} />
+      <BoxMeteo />
 
 
 
