@@ -2,14 +2,13 @@ import { useState, useEffect } from 'react';
 import './insertStyle.css';
 
 export default function InsertOrto({ isOpen, onClose, onSuccess }) {
-  const [varieta, setVarieta] = useState('');
+  const [titolo, setTitolo] = useState('');
   const [idZona, setIdZona] = useState('');
   const [zone, setZone] = useState([]);
   const [dataSemina, setDataSemina] = useState(() => {
     return new Date().toISOString().split('T')[0];
   });
   const [cicloMaturazione, setCicloMaturazione] = useState(60);
-  const [noteCulturali, setNoteCulturali] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -56,19 +55,17 @@ export default function InsertOrto({ isOpen, onClose, onSuccess }) {
     const token = localStorage.getItem('token');
 
     try {
-      const response = await fetch('http://localhost:3000/api/orti', {
+      const response = await fetch('http://localhost:3000/api/orto', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          varieta,
+          titolo,
           id_zona: Number(idZona),
-          data_semina: dataSemina,
+          data_programmata: dataSemina,
           giorni_maturazione: cicloMaturazione === '' ? null : Number(cicloMaturazione),
-          data_raccolta_prevista: dataStimataRaccolta || null,
-          note: noteCulturali,
         }),
       });
 
@@ -83,11 +80,10 @@ export default function InsertOrto({ isOpen, onClose, onSuccess }) {
         onSuccess(data);
       }
 
-      setVarieta('');
+      setTitolo('');
       setIdZona('');
       setDataSemina(new Date().toISOString().split('T')[0]);
       setCicloMaturazione(60);
-      setNoteCulturali('');
       onClose();
     } catch (err) {
       console.error('Errore di rete:', err);
@@ -111,8 +107,8 @@ export default function InsertOrto({ isOpen, onClose, onSuccess }) {
               className="input"
               type="text"
               placeholder="es. Pomodori, Zucchine, Insalata"
-              value={varieta}
-              onChange={(e) => setVarieta(e.target.value)}
+              value={titolo}
+              onChange={(e) => setTitolo(e.target.value)}
               required
             />
           </label>
@@ -127,8 +123,8 @@ export default function InsertOrto({ isOpen, onClose, onSuccess }) {
             >
               <option value="">-- Seleziona Zona --</option>
               {zone.map((zona) => (
-                <option key={zona.id} value={zona.id}>
-                  {zona.nome}
+                <option key={zona.id_zona} value={zona.id_zona}>
+                  {zona.nome_zona}
                 </option>
               ))}
             </select>
@@ -173,22 +169,12 @@ export default function InsertOrto({ isOpen, onClose, onSuccess }) {
             </div>
           )}
 
-          <label className="campo">
-            Note Culturali
-            <textarea
-              rows="3"
-              placeholder="Distanza tra le file, concimazione biologica, pacciamatura..."
-              value={noteCulturali}
-              onChange={(e) => setNoteCulturali(e.target.value)}
-            />
-          </label>
-
           <div className="modal-actions">
             <button className="cancel-button" type="button" onClick={onClose}>
               Annulla
             </button>
             <button className="send-button" type="submit">
-              Registra Coltura
+              Salva Coltura
             </button>
           </div>
         </form>
