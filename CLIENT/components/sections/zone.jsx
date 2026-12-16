@@ -9,6 +9,9 @@ export default function SezioneZone({ utente, onLogout }) {
   const [zone, setZone]=useState([]);
   const [errore, setErrore] = useState('');
 
+  const [nomeZona, setNomeZona] = useState(''); //Nome zona nel filtro
+  const [id_cliente, setIdCliente] = useState(''); //ID cliente nel filtro
+
   const caricaZone = useCallback(async (filtri = {}) => {
     setErrore('');
     const token = localStorage.getItem('token');
@@ -16,6 +19,7 @@ export default function SezioneZone({ utente, onLogout }) {
     const params = new URLSearchParams();
     
     if (filtri.id_zona) params.append('id_zona', filtri.id_zona);
+    if (filtri.nomeZona) params.append('nomeZona', filtri.nomeZona);
     if (filtri.superficie_mq) params.append('superficie_mq', filtri.data);
     if (filtri.id_cliente) params.append('id_cliente', filtri.id_cliente);
     
@@ -76,6 +80,54 @@ export default function SezioneZone({ utente, onLogout }) {
     caricaZone();
   }, [caricaZone]);
 
+  //Caricamento dei clienti per visualizzazione utente
+  const [clienti, setClienti]=useState([]);
+  const [erroreClienti, setErroreClienti] = useState('');
+
+  const caricaClienti = useCallback(async (filtri = {}) => {
+      const token = localStorage.getItem('token');
+  
+      const params = new URLSearchParams();
+      if (filtri.id_cliente) params.append('id_cliente', filtri.id_cliente);
+      if (filtri.nome_cliente) params.append('nome_cliente', filtri.nome_cliente);
+      if (filtri.cognome_cliente) params.append('cognome_cliente', filtri.cognome_cliente);
+      
+      const queryString = params.toString();
+      const url = `http://localhost:3000/api/cliente${queryString ? `?${queryString}` : ''}`;
+  
+      try {
+      const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+          Authorization: `Bearer ${token}`
+          }
+      });
+  
+      const data = await response.json();
+  
+      if (!response.ok) {
+          setErroreClienti(data.errore || 'Errore nel caricamento degli interventi');
+          return;
+      }
+
+      setClienti(data);
+
+      } catch (err) {
+          console.error('Errore di rete:', err);
+          setErroreClienti('Impossibile contattare il server');
+      }
+      }, 
+  []);
+
+  useEffect(() => {
+      caricaClienti();
+  }, [caricaClienti]);
+
+  // Serve per i filtri, appena una tra le 3 variabili cambia viene chiamato il carica interventi 
+  // per applicare subito i filitr
+  useEffect(() => {
+    caricaZone({ nomeZona, id_cliente });
+  }, [nomeZona, id_cliente, caricaZone]);
 
 
 
@@ -92,6 +144,32 @@ export default function SezioneZone({ utente, onLogout }) {
         </button>
       </div>
 
+      {/* Spazio dei filtri, per selezione filtri */}
+      <div className='container-filtri'>
+
+        {utente.ruolo==="Professionista" &&
+          <label className="filtro">
+              Cliente: 
+              {/*zone.length === 0 && <p className="errore">Non hai zone registrate. Crea una zona!</p>*/}
+              {erroreClienti && <p className="errore">{erroreClienti}</p>}
+              <select className="input-select" value={id_cliente} onChange={(e) => setIdCliente(e.target.value)} >
+                  <option value="">-- Seleziona uno dei tuoi clienti --</option>
+                  {clienti.map((cliente) => (
+                      <option key={cliente.id_cliente} value={cliente.id_cliente}>
+                          {cliente.nome_cliente} {cliente.cognome_cliente}
+                      </option>
+                  ))}
+              </select>
+          </label>
+        }
+          
+        <label className="filtro">
+            Nome zona:
+            <input type='text' placeholder="Prato frontale / ..." className="input-text" value={nomeZona} onChange={(e) => setNomeZona(e.target.value)}></input>
+        </label>
+
+      </div>
+
       {errore && <p className="errore">{errore}</p>}
       
       {/* Mostra la griglia */}
@@ -104,6 +182,8 @@ export default function SezioneZone({ utente, onLogout }) {
           const superficie_mq = zona.superficie_mq;
           const esposizione_solare=zona.esposizione_solare;
           const id_cliente=zona.id_cliente;
+          const nome_cliente=zona.nome_cliente;
+          const cognome_cliente=zona.cognome_cliente;
 
           return (
             <article key={id} className="zona-riquadro">
@@ -116,20 +196,20 @@ export default function SezioneZone({ utente, onLogout }) {
               </div>
         
               {/* Riga categoria dell'attrezzo */}
-              <div className="zona-tipo-vegetazione">
+              <div className="zona-data">
                 <span>⛳️</span>
                 <span>Tipo vegetazione: {tipo_vegetazione}</span>
               </div>
 
-              <div className="zona-tipo-vegetazione">
+              <div className="zona-data">
                 <span>☀️</span>
                 <span>Esposizione solare: {esposizione_solare}</span>
               </div>
 
-              {id_cliente && 
-                <div className="zona-tipo-vegetazione">
-                  <span>🚶‍♂️</span>
-                  <span>Cliente: {id_cliente}</span>
+              {id_cliente &&
+                <div className="zona-data">
+                  <span>🧑‍💼</span>
+                  <span>Cliente: {nome_cliente} {cognome_cliente}</span>
                 </div>
               }
         

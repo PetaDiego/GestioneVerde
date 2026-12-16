@@ -68,13 +68,29 @@ router.post('/', verificaToken, async (req, res) => {
 
 // GET /api/interventi?stato=...&id_zona=...&data=... per fare richieste di tipo GET: leggere gli interventi dal database con filtri
 router.get('/', verificaToken, async (req, res) => {
-  const { stato, id_zona, data, tipoIntervento} = req.query;
+  const { stato, id_zona, data, tipoIntervento, id_cliente} = req.query;
   const idUtente = req.utente.id_utente;
 
   if (!idUtente) {
     return res.status(401).json({ errore: 'Utente non autenticato' });
   }
-  //console.log(idUtente);
+
+  const ruolo=req.utente.ruolo;
+
+  let selectCliente=``;
+  let joinCliente=``;
+
+  if(ruolo==="Professionista"){
+    selectCliente=`,
+        z.id_cliente,
+        c.nome_cliente,
+        c.cognome_cliente,
+        c.telefono_cliente,
+        c.mail_cliente`;
+    joinCliente='\n LEFT JOIN Cliente c ON z.id_cliente = c.id_cliente'
+  }
+
+
   let sql = `
     SELECT 
       t.id_task,
@@ -87,10 +103,10 @@ router.get('/', verificaToken, async (req, res) => {
       t.giorni_maturazione,
       t.data_raccolta_prevista,
       t.id_zona,
-      z.nome_zona,
+      z.nome_zona ${selectCliente},
       GROUP_CONCAT(DISTINCT a.nome_attrezzo ORDER BY a.nome_attrezzo SEPARATOR ', ') AS attrezzi
     FROM Task t
-    LEFT JOIN Zona z ON t.id_zona = z.id_zona
+    LEFT JOIN Zona z ON t.id_zona = z.id_zona ${joinCliente}
     LEFT JOIN Necessita n ON n.id_task=t.id_task
     LEFT JOIN Attrezzo a ON a.id_attrezzo=n.id_attrezzo
     WHERE z.id_utente=?
@@ -116,6 +132,10 @@ router.get('/', verificaToken, async (req, res) => {
   if (tipoIntervento) {
     sql += ' AND t.categoria LIKE ?';
     params.push(`%${tipoIntervento.trim()}%`); //trim rimuove spazi finali e iniziali alla stringa
+  }
+  if(id_cliente){
+    sql+= 'AND z.id_cliente = ?';
+    params.push(id_cliente);
   }
   //console.log('Query ricevuta:', req.query);
   //console.log('SQL:', sql, 'Params:', params);

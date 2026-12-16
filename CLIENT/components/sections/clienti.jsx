@@ -80,7 +80,7 @@ export default function SezioneCLienti({ utente, onLogout }) {
     <div id="clienti">
       <div className="contenitore">
         <div className="testo">
-          <h2 className="titolo">🚶‍♂️ Gestione clienti</h2>
+          <h2 className="titolo">🧑‍💼 Gestione clienti</h2>
           <p className="sottotitolo">
             <b>Pagina dedicata alla gestione dei clienti.</b>
           </p>

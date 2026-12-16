@@ -173,10 +173,10 @@ export default function InsertZona({ isOpen, onClose, utente, onSuccess }) {
 
           {utente.ruolo==="Professionista" && 
             <label className="campo">
-                Cliente 
+                Cliente *
                 {clienti.length === 0 && <p className="sottotitolo">Non hai clienti registrati.</p>}
                 {erroreClienti && <p className="errore">{erroreClienti}</p>}
-                <select className="input" value={id_cliente} onChange={(e) => {setIdCliente(e.target.value);}}>
+                <select className="input" value={id_cliente} onChange={(e) => {setIdCliente(e.target.value);}} required >
                     <option value="">-- Seleziona uno dei tuoi clienti --</option>
                     {clienti.map((cliente) => (
                         <option key={cliente.id_cliente} value={cliente.id_cliente}>

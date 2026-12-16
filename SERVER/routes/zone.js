@@ -60,12 +60,29 @@ router.post('/', verificaToken, async (req, res) => {
 
 // GET /api/zone?id_cliente=...&id_zona=...&superficie_mq=...&tipo_vegetazione=... per fare richieste di tipo GET: leggere le zone dal database con filtri
 router.get('/', verificaToken, async (req, res) => {
-  const { id_zona, superficie_mq, id_cliente } = req.query;
+  const { id_zona, nomeZona, superficie_mq, id_cliente } = req.query;
   const idUtente=req.utente.id_utente;
+
+  const ruolo=req.utente.ruolo;
+
+  let selectCliente=``;
+  let joinCliente=``;
+
+  if(ruolo==="Professionista"){
+    selectCliente=`,
+        z.id_cliente,
+        c.nome_cliente,
+        c.cognome_cliente,
+        c.telefono_cliente,
+        c.mail_cliente`;
+    joinCliente='\n LEFT JOIN Cliente c ON z.id_cliente = c.id_cliente'
+  }
+
+  
   let sql = `
     SELECT 
-      z.id_zona, z.nome_zona, z.descrizione, z.superficie_mq, z.esposizione_solare, z.tipo_vegetazione, z.id_utente, z.id_cliente
-    FROM Zona z
+      z.id_zona, z.nome_zona, z.descrizione, z.superficie_mq, z.esposizione_solare, z.tipo_vegetazione, z.id_utente${selectCliente}
+    FROM Zona z${joinCliente}
     WHERE z.id_utente=?
   `;
   const params = [Number(idUtente)];
@@ -85,6 +102,10 @@ router.get('/', verificaToken, async (req, res) => {
     params.push(Number(superficie_mq));
   }
 
+  if(nomeZona){
+    sql += ' AND z.nome_zona LIKE ?';
+    params.push(`%${nomeZona.trim()}%`);
+  }
   sql += ' ORDER BY z.id_zona ASC';
 
   try {

@@ -22,6 +22,8 @@ export default function SezioneInterventi({ utente, onLogout }) {
     const [interventi, setInterventi] = useState([]);
     const [errore, setErrore] = useState('');
 
+    const [id_cliente, setIdCliente] = useState('');
+
     const caricaInterventi = useCallback(async (filtri = {}) => {
         setErrore('');
         const token = localStorage.getItem('token');
@@ -31,6 +33,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
         if (filtri.id_zona) params.append('id_zona', filtri.id_zona);
         if (filtri.data) params.append('data', filtri.data);
         if (filtri.tipoIntervento) params.append('tipoIntervento', filtri.tipoIntervento);
+        if (filtri.id_cliente) params.append('id_cliente', filtri.id_cliente);
 
         const queryString = params.toString();
         const url = `http://localhost:3000/api/interventi${queryString ? `?${queryString}` : ''}`;
@@ -100,6 +103,49 @@ export default function SezioneInterventi({ utente, onLogout }) {
     useEffect(() => {
         caricaZone();
     }, [caricaZone]);
+
+    //Caricamento dei clienti per visualizzazione utente
+    const [clienti, setClienti]=useState([]);
+    const [erroreClienti, setErroreClienti] = useState('');
+
+    const caricaClienti = useCallback(async (filtri = {}) => {
+        const token = localStorage.getItem('token');
+    
+        const params = new URLSearchParams();
+        if (filtri.id_cliente) params.append('id_cliente', filtri.id_cliente);
+        if (filtri.nome_cliente) params.append('nome_cliente', filtri.nome_cliente);
+        if (filtri.cognome_cliente) params.append('cognome_cliente', filtri.cognome_cliente);
+        
+        const queryString = params.toString();
+        const url = `http://localhost:3000/api/cliente${queryString ? `?${queryString}` : ''}`;
+    
+        try {
+        const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+            Authorization: `Bearer ${token}`
+            }
+        });
+    
+        const data = await response.json();
+    
+        if (!response.ok) {
+            setErroreClienti(data.errore || 'Errore nel caricamento degli interventi');
+            return;
+        }
+
+        setClienti(data);
+
+        } catch (err) {
+            console.error('Errore di rete:', err);
+            setErroreClienti('Impossibile contattare il server');
+        }
+        }, 
+    []);
+
+    useEffect(() => {
+        caricaClienti();
+    }, [caricaClienti]);
 
 
     function completaTask(id_task) {
@@ -182,6 +228,11 @@ export default function SezioneInterventi({ utente, onLogout }) {
         });
     }
 
+    // Serve per i filtri, appena una tra le 3 variabili cambia viene chiamato il carica interventi 
+    // per applicare subito i filitr
+    useEffect(() => {
+        caricaInterventi({ id_zona, tipoIntervento, id_cliente });
+    }, [id_zona, tipoIntervento, id_cliente, caricaInterventi]);
 
     return (
         <div id="interventi">
@@ -213,27 +264,43 @@ export default function SezioneInterventi({ utente, onLogout }) {
 
             {/* Spazio dei filtri, per selezione filtri */}
             <div className='container-filtri'>
-                <label className="filtro">
-                    Zona: 
-                    {/*zone.length === 0 && <p className="errore">Non hai zone registrate. Crea una zona!</p>*/}
-                    {erroreZone && <p className="errore">{erroreZone}</p>}
-                    <select className="input-select" value={id_zona} onChange={(e) => setId_zona(e.target.value)} >
-                        <option value="">-- Seleziona una delle tue zone --</option>
-                        {zone.map((zona) => (
-                            <option key={zona.id_zona} value={zona.id_zona}>
-                                {zona.nome_zona}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+
+                {utente.ruolo==="Professionista" ?
+                    <label className="filtro">
+                        Cliente: 
+                        {/*zone.length === 0 && <p className="errore">Non hai zone registrate. Crea una zona!</p>*/}
+                        {erroreClienti && <p className="errore">{erroreClienti}</p>}
+                        <select className="input-select" value={id_cliente} onChange={(e) => setIdCliente(e.target.value)} >
+                            <option value="">-- Seleziona uno dei tuoi clienti --</option>
+                            {clienti.map((cliente) => (
+                                <option key={cliente.id_cliente} value={cliente.id_cliente}>
+                                    {cliente.nome_cliente} {cliente.cognome_cliente}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    :
+                    <label className="filtro">
+                        Zona: 
+                        {/*zone.length === 0 && <p className="errore">Non hai zone registrate. Crea una zona!</p>*/}
+                        {erroreZone && <p className="errore">{erroreZone}</p>}
+                        <select className="input-select" value={id_zona} onChange={(e) => setId_zona(e.target.value)} >
+                            <option value="">-- Seleziona una delle tue zone --</option>
+                            {zone.map((zona) => (
+                                <option key={zona.id_zona} value={zona.id_zona}>
+                                    {zona.nome_zona}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                }
+                
 
                 <label className="filtro">
                     Tipologia intervento:
                     <input type='text' placeholder="Taglio / Potatura / ..." className="input-text" value={tipoIntervento} onChange={(e) => setTipoIntervento(e.target.value)}></input>
                 </label>
-
-                <button type='button' className="btn-filtra" onClick={() => caricaInterventi({ id_zona, tipoIntervento })}>FILTRA</button>
-                
 
             </div>
 
@@ -269,7 +336,7 @@ export default function SezioneInterventi({ utente, onLogout }) {
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
                                 <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
                                 {utente.ruolo==="Professionista" && (
-                                    <p className="paraTask">🛠️ CLiente: <b>{item.id_cliente}</b></p>
+                                    <p className="paraTask">🧑‍💼 Cliente: <b>{item.nome_cliente} {item.cognome_cliente}</b></p>
                                 ) }
                                 <p className="paraScadenza">⚠️ Scaduto da: <b>{ GiorniScadenza(item.data_programmata) * -1 } giorni</b></p>
                                 <hr className="hrTask"></hr>
@@ -305,6 +372,9 @@ export default function SezioneInterventi({ utente, onLogout }) {
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
                                 <p className="paraTask">🔁 Ripetizione: <b>{item.periodicita} giorni</b></p>
                                 <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
+                                {utente.ruolo==="Professionista" && (
+                                    <p className="paraTask">🧑‍💼 Cliente: <b>{item.nome_cliente} {item.cognome_cliente}</b></p>
+                                ) }
                                 <p className="paraScadenza" id="giorniScadenzaImminente">Scade tra: <b>{ GiorniScadenza(item.data_programmata) } giorni</b></p>
                                 <hr className="hrTask"></hr>
                                 <button className="completeTask" type="button" onClick={() => completaTask(item.id_task)}><b>✅ FATTO</b></button>
@@ -339,6 +409,9 @@ export default function SezioneInterventi({ utente, onLogout }) {
                                 <p className="paraTask">🔁 Ripetizione: <b>{item.periodicita} giorni</b></p>
                                 <p className="paraTask">📕 Descrizione: <b>{item.descrizione}</b></p>
                                 <p className="paraTask">🛠️ Attrezzi: <b>{item.attrezzi}</b></p>
+                                {utente.ruolo==="Professionista" && (
+                                    <p className="paraTask">🧑‍💼 Cliente: <b>{item.nome_cliente} {item.cognome_cliente}</b></p>
+                                ) }
                                 <p className="paraScadenza" id="giorniScadenzaLunga">Scade tra: <b>{ GiorniScadenza(item.data_programmata) } giorni</b></p>
                                 <hr className="hrTask"></hr>
                                 <button className="completeTask" type="button" onClick={() => completaTask(item.id_task)}><b>✅ FATTO</b></button>

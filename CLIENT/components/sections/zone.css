@@ -92,12 +92,13 @@
   background-color: #dcfce7;
   color: #15803d;
 }
-.zona-tipo-vegetazione {
+.zona-data {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
   color: #6b7280;
+  font-weight: bold;
 }
 
 .zona-descrizione-box {

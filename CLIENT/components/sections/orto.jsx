@@ -2,12 +2,18 @@ import { useState } from 'react';
 import './interventi.css';
 import './orto.css';
 import InsertOrto from './insertModule/insertNuovoOrto.jsx';
+import BoxMeteo from './boxMeteo.jsx';
 
 export default function sezioneOrto({ utente, onLogout }) {
   const [modalAperta, setModalAperta] = useState(false);
-
   return (
+    
     <div id="interventi">
+
+      <BoxMeteo lat={-20.1609} lon={57.5012} />
+
+
+
       <div className="contenitore">
         <div className="testo">
           <h2 className="titolo">🌽 Modulo Orto (Colture e Raccolta)</h2>

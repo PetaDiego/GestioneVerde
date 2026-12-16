@@ -32,7 +32,7 @@ function NavbarSection({sezioneAttiva, utente, onSelezionaSezione}) {
 
             {utente.ruolo==="Professionista" && 
               <button type="button" className={`sezione ${sezioneAttiva === 'clienti' ? 'sezione--active' : ''}`}
-              onClick={() => onSelezionaSezione('clienti')}>🚶‍♂️ Gestione Clienti</button>
+              onClick={() => onSelezionaSezione('clienti')}>🧑‍💼 Gestione Clienti</button>
             }
 
           </Nav>

@@ -86,6 +86,7 @@ export default function Calendario({ utente, onLogout }) {
           onSuccess={() => {
             caricaInterventi();
           }}
+          utente={utente}
         />
       </div>
 
