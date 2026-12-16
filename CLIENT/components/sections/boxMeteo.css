@@ -1,0 +1,56 @@
+.container-tot-meteo{
+    background-color: rgb(255, 255, 255);
+    border-radius: 20px;
+}
+
+.box-meteo{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1%;
+    margin-top: 2%;
+}
+.container-data-meteo{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5%;
+    background-color: rgb(236, 236, 236);
+    border-radius: 20px;
+    padding-left: 2%;
+    padding-right: 5%;
+}
+.meteo-data{
+    font-size: 60%;
+    margin: 0%;
+    white-space: nowrap;
+}
+.citta{
+    margin-left: 2%;
+}
+.select-citta{
+    margin-right: 2%;
+}
+.box-condizione{
+    width: 40%;
+    margin-left: auto;
+    margin-right: auto; 
+    padding-bottom: 1%;
+    font-size: 70%;
+}
+.favorevole{
+    text-align: center;
+    color: #12B981;
+    background-color: #e8f5e9;
+    border: 1px dashed rgb(18, 185, 129);
+    border-radius: 20px;
+}
+.sfavorevole{
+    text-align: center;
+    color: rgb(103, 4, 4);
+    background-color: #FEE2E2;
+    border: 1px dashed red;
+    border-radius: 20px;
+}

@@ -6,6 +6,7 @@ import 'react-calendar/dist/Calendar.css';
 import './calendario.css';
 import './insertModule/insertStyle.css';
 import InsertIntervento from './insertModule/insertNuovoIntervento.jsx';
+import BoxMeteo from './boxMeteo.jsx';
 
 function getScadenzaTask(task) {
   if (!task.data_programmata) return 'task-regolare';
@@ -69,6 +70,9 @@ export default function Calendario({ utente, onLogout }) {
 
   return (
     <div id="interventi">
+
+      <BoxMeteo />
+
       <div className="cal-top-bar">
         <h2 className="titolo">📅 Calendario</h2>
         <button

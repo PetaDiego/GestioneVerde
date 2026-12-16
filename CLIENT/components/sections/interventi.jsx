@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback  } from 'react';
 // crea memoria del componente, per salvare i dati dell'utente e lo stato della pagina (login/registrazione)
 import './interventi.css'
 import InsertIntervento from './insertModule/insertNuovoIntervento.jsx'
+import BoxMeteo from './boxMeteo.jsx';
 
 
 export default function SezioneInterventi({ utente, onLogout }) {
@@ -236,6 +237,8 @@ export default function SezioneInterventi({ utente, onLogout }) {
 
     return (
         <div id="interventi">
+
+            <BoxMeteo />
 
             <div id="Contenitore-titolo-button">
                 <div id="ContenitoreTitolo">
