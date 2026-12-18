@@ -9,6 +9,7 @@ import SezioneOrto from '../../components/sections/orto';
 import SezioneZone from '../../components/sections/zone';
 import SezioneMagazzino from '../../components/sections/magazzino';
 import SezioneClienti from '../../components/sections/clienti';
+import BoxMeteo from '../../components/sections/boxMeteo';
 
 export default function Dashboard({ utente, onLogout }) {
   const [sezioneAttiva, setSezioneAttiva] = useState('interventi');
@@ -22,7 +23,7 @@ export default function Dashboard({ utente, onLogout }) {
       />
 
       <main className="dashboard-content">
-        {sezioneAttiva === 'interventi' && <SezioneInterventi utente={utente} />}
+        {sezioneAttiva === 'interventi' && <SezioneInterventi utente={utente} /> }
         {sezioneAttiva === 'calendario' && <SezioneCalendario utente={utente} />} 
         {sezioneAttiva === 'orto' && <SezioneOrto utente={utente} />} 
         {sezioneAttiva === 'magazzino' && <SezioneMagazzino utente={utente} />} 

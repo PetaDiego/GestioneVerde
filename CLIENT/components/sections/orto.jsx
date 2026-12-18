@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import './interventi.css';
 import './orto.css';
 import InsertOrto from './insertModule/insertNuovoOrto.jsx';
-import BoxMeteo from './boxMeteo.jsx';
 
 export default function SezioneOrto({ utente, onLogout }) {
   const [modalApertaOrto, setModalApertaOrto] = useState(false);
@@ -121,7 +120,6 @@ export default function SezioneOrto({ utente, onLogout }) {
 
   return (
     <div id="interventi">
-      <BoxMeteo lat={-20.1609} lon={57.5012} />
 
       <div className="contenitore">
         <div className="testo">

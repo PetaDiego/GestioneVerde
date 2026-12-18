@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import './zone.css';
 import InsertZona from './insertModule/insertNuovaZona.jsx';
 import InsertIntervento from './insertModule/insertNuovoIntervento.jsx';
-import BoxMeteo from './boxMeteo.jsx';
 
 export default function SezioneZone({ utente, onLogout }) {
   const [modalApertaZona, setModalApertaZona] = useState(false);
@@ -135,7 +134,6 @@ export default function SezioneZone({ utente, onLogout }) {
   return (
     <div id="zone">
 
-      <BoxMeteo />
 
       <div className="contenitore">
         <div className="testo">

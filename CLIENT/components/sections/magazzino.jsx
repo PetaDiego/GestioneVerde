@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import './magazzino.css';
 import InsertAttrezzo from './insertModule/insertNuovoAttrezzo.jsx';
-import BoxMeteo from './boxMeteo.jsx';
 
 export default function SezioneMagazzino({ utente, onLogout }) {
   const [modalAperta, setModalAperta] = useState(false);
@@ -115,7 +114,6 @@ export default function SezioneMagazzino({ utente, onLogout }) {
   return (
     <div id="magazzino">
 
-      <BoxMeteo />
 
       <div className="contenitore">
         <div className="testo">

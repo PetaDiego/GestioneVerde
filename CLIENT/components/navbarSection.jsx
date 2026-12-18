@@ -2,7 +2,7 @@ import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import './navbarSection.css';
-
+import BoxMeteo from './sections/boxMeteo';
 
 
 
@@ -38,6 +38,8 @@ function NavbarSection({sezioneAttiva, utente, onSelezionaSezione}) {
           </Nav>
         </Container>
       </Navbar>
+
+      <BoxMeteo />
     </>
   );
 }

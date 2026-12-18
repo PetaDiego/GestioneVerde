@@ -1,6 +1,10 @@
 .container-tot-meteo{
     background-color: rgb(255, 255, 255);
     border-radius: 20px;
+    width: 80%;
+    margin: auto;
+    text-align: left;
+    color: #000000;
 }
 
 .box-meteo{
