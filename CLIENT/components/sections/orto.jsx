@@ -105,16 +105,16 @@ export default function SezioneOrto({ utente, onLogout }) {
 
   const coltureAttive = colture.filter((item) => item.stato !== 'Completato');
 
-  const daRaccogliereSubito = coltureAttive.filter(
+  const daRaccogliere = coltureAttive.filter(
     (item) => giorniAllaRaccolta(item.data_raccolta_prevista) <= 0
   );
 
   const inMaturazione = coltureAttive.filter((item) => {
-    const gg = giorniAllaRaccolta(item.data_raccolta_prevista);
-    return gg > 0 && gg <= 7;
+    const giorni = giorniAllaRaccolta(item.data_raccolta_prevista);
+    return giorni > 0 && giorni <= 7;
   });
 
-  const inPienoSviluppo = coltureAttive.filter(
+  const daNonRaccogliere = coltureAttive.filter(
     (item) => giorniAllaRaccolta(item.data_raccolta_prevista) > 7
   );
 
@@ -143,13 +143,12 @@ export default function SezioneOrto({ utente, onLogout }) {
       />
 
       <div className="cardContainer">
-        {/* COLONNA 1: Da Raccogliere Subito */}
         <div className="card" id="scaduti">
           <div className="cardHeader">
             <h3 className="titoloCard">Da Raccogliere Subito:</h3>
           </div>
 
-          {daRaccogliereSubito.length === 0 ? (
+          {daRaccogliere.length === 0 ? (
             <div className="nessunTaskContainer">
               <p className="nessunTask">🧺</p>
               <p className="nessunTask">Nessun ortaggio pronto da raccogliere</p>
@@ -158,7 +157,7 @@ export default function SezioneOrto({ utente, onLogout }) {
               </button>
             </div>
           ) : (
-            daRaccogliereSubito.map((item) => {
+            daRaccogliere.map((item) => {
               const giorni = giorniAllaRaccolta(item.data_raccolta_prevista);
               return (
                 <div className="cardBody" key={item.id_task}>
@@ -198,7 +197,6 @@ export default function SezioneOrto({ utente, onLogout }) {
           )}
         </div>
 
-        {/* COLONNA 2: In Maturazione (1 - 7 giorni) */}
         <div className="card" id="scadenzaImminente">
           <div className="cardHeader">
             <h3 className="titoloCard">In Maturazione:</h3>
@@ -246,13 +244,12 @@ export default function SezioneOrto({ utente, onLogout }) {
           )}
         </div>
 
-        {/* COLONNA 3: In Pieno Sviluppo (> 7 giorni) */}
         <div className="card" id="scadenzaLunga">
           <div className="cardHeader">
             <h3 className="titoloCard">In Pieno Sviluppo:</h3>
           </div>
 
-          {inPienoSviluppo.length === 0 ? (
+          {daNonRaccogliere.length === 0 ? (
             <div className="nessunTaskContainer">
               <p className="nessunTask">🌿</p>
               <p className="nessunTask">Nessuna coltura in sviluppo</p>
@@ -261,7 +258,7 @@ export default function SezioneOrto({ utente, onLogout }) {
               </button>
             </div>
           ) : (
-            inPienoSviluppo.map((item) => (
+            daNonRaccogliere.map((item) => (
               <div className="cardBody" key={item.id_task}>
                 <div className="titleTaskContainer">
                   <h4 className="titoloTask"><strong>{item.titolo}</strong></h4>
